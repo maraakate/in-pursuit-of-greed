@@ -3095,6 +3095,26 @@ $OPENCOMP       brief\brief3
 screen          brief3
 $CLOSECOMP
 brief\brief3.pal
+
+;* FS: Was missing!
+$OPENCOMP       brief\brief4
+screen          brief4
+$CLOSECOMP
+brief\brief4.pal
+$OPENCOMP       brief\brief5
+screen          brief5
+$CLOSECOMP
+brief\brief5.pal
+$OPENCOMP       brief\brief6
+screen          brief6
+$CLOSECOMP
+brief\brief6.pal
+$OPENCOMP       brief\brief7
+screen          brief7
+$CLOSECOMP
+brief\brief7.pal
+;* FS: Missing stuff end
+
 $OPENCOMP       brief\trans
 screen          trans
 $CLOSECOMP
