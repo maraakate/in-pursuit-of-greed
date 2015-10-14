@@ -1,0 +1,17 @@
+*.obj
+*.o
+*.exe
+*.7z
+*.cfg
+*.err
+*.td
+*.tr
+*.map
+*.bak
+*.lnk
+*.wad
+*.dsg
+*.pif
+*.blo
+BUILD/
+FINAL/
