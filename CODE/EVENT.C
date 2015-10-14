@@ -19,6 +19,8 @@
 
 /**** CONSTANTS ****/
 
+#define MAX_QPATH		64
+
 #define MAXZONES         255
 #define ACTIVATIONTYPE   0
 #define MAPZONETYPE      1
@@ -47,6 +49,7 @@
 #define LIGHTS           14
 #define EFFECTS          15
 #define SPRITES          16
+
 #define SLOPES           17
 
 #define CHECKERROR(n)                                                               \
@@ -69,7 +72,7 @@ typedef struct
 byte   triggers[MAPROWS][MAPCOLS], switches[MAPROWS][MAPCOLS];
 int    processes[MAXPROCESS];
 int    numprocesses, numzones, fliplayed;
-extern int cdr_drivenum;
+extern char	com_gamedir[12]; /* FS */
 zone_t zones[MAXZONES];
 char  *fliname[]=
  {
@@ -251,7 +254,7 @@ void Event(int eval,boolean netsend)
 #ifdef DEMO
        playfli("GREED.BLO",infotable[CA_GetNamedNum(fliname[zones[i].endeval])].filepos);
 #else
-       sprintf(name,"MOVIES\\%s", fliname[zones[i].endeval]);
+       sprintf(name,"%sMOVIES\\%s", com_gamedir, fliname[zones[i].endeval]);
        playfli(name,0);
 //       playfli("E:\\PSYBORG\\MAKEDATA\\FLI\\JETTISON.FLI",0);
 

@@ -200,6 +200,7 @@ boolean nointro, nextchar;
 extern  SoundCard SC;
 extern  boolean redo;
 int     cdr_drivenum;
+char	com_gamedir[12]; /* FS */
 
 
 /**** FUNCTIONS ****/
@@ -341,11 +342,11 @@ void DemoIntroFlis(char *path);
 
 void MainIntro(void)
 {
- char  path[64];
+	char  path[64];
 
- sprintf(path,"MOVIES\\");
- DemoIntroFlis(path);
- }
+	sprintf(path,"%sMOVIES\\", com_gamedir);
+	DemoIntroFlis(path);
+}
 
 
 void DemoIntroFlis(char *path)
@@ -453,200 +454,200 @@ void DemoIntroFlis(char *path)
 
 void DemoIntro(void)
 {
- int   i;
- FILE *f;
+	int   i;
+	FILE *f;
 
- fontbasecolor=0;
- font=font1;
+	fontbasecolor=0;
+	font=font1;
 
- f=fopen("MOVIES\\TEXT.FLI","rb");
- if (f!=NULL)
-  {
-   fclose(f);
-   DemoIntroFlis("MOVIES\\");
-   return;
-   }
+	f=fopen("MOVIES\\TEXT.FLI","rb");
+	if (f!=NULL)
+	{
+		fclose(f);
+		DemoIntroFlis("MOVIES\\");
+		return;
+	}
 
- VI_FillPalette(0,0,0);
- loadscreen("SOFTLOGO");
- VI_FadeIn(0,256,colors,48);
- Wait(210);
- VI_FadeOut(0,256,0,0,0,48);
- if (CheckDemoExit()) return;
+	VI_FillPalette(0,0,0);
+	loadscreen("SOFTLOGO");
+	VI_FadeIn(0,256,colors,48);
+	Wait(210);
+	VI_FadeOut(0,256,0,0,0,48);
+	if (CheckDemoExit()) return;
 
- loadscreen("C7LOGO");
- VI_FadeIn(0,256,colors,48);
- Wait(210);
- VI_FadeOut(0,256,0,0,0,48);
- if (CheckDemoExit()) return;
+	loadscreen("C7LOGO");
+	VI_FadeIn(0,256,colors,48);
+	Wait(210);
+	VI_FadeOut(0,256,0,0,0,48);
+	if (CheckDemoExit()) return;
 
- loadscreen("LOGO");
- VI_FadeIn(0,256,colors,48);
- Wait(210);
- VI_FillPalette(63,63,63);
- VI_FadeOut(0,256,0,0,0,48);
- if (CheckDemoExit()) return;
+	loadscreen("LOGO");
+	VI_FadeIn(0,256,colors,48);
+	Wait(210);
+	VI_FillPalette(63,63,63);
+	VI_FadeOut(0,256,0,0,0,48);
+	if (CheckDemoExit()) return;
 
- loadscreen("INTRO00");
- VI_FadeIn(0,256,colors,48);
- for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
-  {
-   printy=160;
-   FN_CenterPrintf(
-    "IT IS THE YEAR 15392 DURING THE THIRD AGE OF MAN.\n"
-    "SCAVENGER HUNTS MEAN BIG MONEY FOR THE CRIMINAL\n"
-    "ELITE.  COVERTLY RECRUITED BY AN ENIGMATIC FACTION\n"
-    "OF THE A.V.C. YOU ARE A MEMBER OF THE RED HUNTER\n"
-    "ELITE ACQUISITION SQUAD.");
-   Wait(5);
-   }
- for(i=0;i<70;i++)
-  {
-   Wait(10);
-   if (CheckDemoExit()) return;
-   }
- VI_FadeOut(0,256,0,0,0,48);
- if (CheckDemoExit()) return;
-
-
- loadscreen("INTRO01");
- VI_FadeIn(0,256,colors,48);
- for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
-  {
-   printy=160;
-   FN_CenterPrintf(
-    "USING YOUR NEEDLING SHIP, THE RED HUNTER, IT IS YOUR\n"
-    "JOB TO WARP THROUGH TO UNSUSPECTING FRINGE WORLDS...");
-   Wait(5);
-   }
- for(i=0;i<42;i++)
-  {
-   Wait(10);
-   if (CheckDemoExit()) return;
-   }
- VI_FadeOut(0,256,0,0,0,48);
- if (CheckDemoExit()) return;
+	loadscreen("INTRO00");
+	VI_FadeIn(0,256,colors,48);
+	for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
+	{
+		printy=160;
+		FN_CenterPrintf(
+		"IT IS THE YEAR 15392 DURING THE THIRD AGE OF MAN.\n"
+		"SCAVENGER HUNTS MEAN BIG MONEY FOR THE CRIMINAL\n"
+		"ELITE.  COVERTLY RECRUITED BY AN ENIGMATIC FACTION\n"
+		"OF THE A.V.C. YOU ARE A MEMBER OF THE RED HUNTER\n"
+		"ELITE ACQUISITION SQUAD.");
+		Wait(5);
+	}
+	for(i=0;i<70;i++)
+	{
+		Wait(10);
+		if (CheckDemoExit()) return;
+	}
+	VI_FadeOut(0,256,0,0,0,48);
+	if (CheckDemoExit()) return;
 
 
- loadscreen("INTRO02");
- VI_FadeIn(0,256,colors,48);
- for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
-  {
-   printy=160;
-   FN_CenterPrintf(
-    "...PLUMMET FROM ORBIT IN YOUR DROP SHIP, SUPPRESSING\n"
-    "NONCOOPERATIVE ENTITIES (NOPS) AS BEST YOU CAN IN\n"
-    "ORDER TO ACQUIRE YOUR PRIMARY TARGET ITEMS.");
-   Wait(5);
-   }
- for(i=0;i<42;i++)
-  {
-   Wait(10);
-   if (CheckDemoExit()) return;
-   }
- if (CheckDemoExit()) return;
- VI_FadeOut(0,256,0,0,0,48);
- if (CheckDemoExit()) return;
+	loadscreen("INTRO01");
+	VI_FadeIn(0,256,colors,48);
+	for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
+	{
+		printy=160;
+		FN_CenterPrintf(
+		"USING YOUR NEEDLING SHIP, THE RED HUNTER, IT IS YOUR\n"
+		"JOB TO WARP THROUGH TO UNSUSPECTING FRINGE WORLDS...");
+		Wait(5);
+	}
+	for(i=0;i<42;i++)
+	{
+		Wait(10);
+		if (CheckDemoExit()) return;
+	}
+	VI_FadeOut(0,256,0,0,0,48);
+	if (CheckDemoExit()) return;
 
 
- loadscreen("INTRO03");
- VI_FadeIn(0,256,colors,48);
- for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
-  {
-   printy=160;
-   FN_CenterPrintf(
-    "THE SIZE AND SPEED OF THE DROP SHIP SHOULD BE SUFFICIENT\n"
-    "TO DRIVE NONCOOPERATIVES FROM THE DROP ZONE UPON IMPACT.");
-   Wait(5);
-   }
- for(i=0;i<42;i++)
-  {
-   Wait(10);
-   if (CheckDemoExit()) return;
-   }
- if (CheckDemoExit()) return;
- VI_FillPalette(0,0,0);
- if (CheckDemoExit()) return;
+	loadscreen("INTRO02");
+	VI_FadeIn(0,256,colors,48);
+	for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
+	{
+		printy=160;
+		FN_CenterPrintf(
+		"...PLUMMET FROM ORBIT IN YOUR DROP SHIP, SUPPRESSING\n"
+		"NONCOOPERATIVE ENTITIES (NOPS) AS BEST YOU CAN IN\n"
+		"ORDER TO ACQUIRE YOUR PRIMARY TARGET ITEMS.");
+		Wait(5);
+	}
+	for(i=0;i<42;i++)
+	{
+		Wait(10);
+		if (CheckDemoExit()) return;
+	}
+	if (CheckDemoExit()) return;
+	VI_FadeOut(0,256,0,0,0,48);
+	if (CheckDemoExit()) return;
 
 
- loadscreen("INTRO04");
- VI_SetPalette(colors);
- for(i=0;i<21;i++)
-  {
-   Wait(10);
-   if (CheckDemoExit()) return;
-   }
- if (CheckDemoExit()) return;
- VI_FadeOut(0,256,64,64,64,48);
- if (CheckDemoExit()) return;
+	loadscreen("INTRO03");
+	VI_FadeIn(0,256,colors,48);
+	for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
+	{
+		printy=160;
+		FN_CenterPrintf(
+		"THE SIZE AND SPEED OF THE DROP SHIP SHOULD BE SUFFICIENT\n"
+		"TO DRIVE NONCOOPERATIVES FROM THE DROP ZONE UPON IMPACT.");
+		Wait(5);
+	}
+	for(i=0;i<42;i++)
+	{
+		Wait(10);
+		if (CheckDemoExit()) return;
+	}
+	if (CheckDemoExit()) return;
+	VI_FillPalette(0,0,0);
+	if (CheckDemoExit()) return;
 
 
- loadscreen("INTRO05");
- VI_FadeIn(0,256,colors,48);
- for(i=0;i<21;i++)
-  {
-   Wait(10);
-   if (CheckDemoExit()) return;
-   }
- if (CheckDemoExit()) return;
- VI_FadeOut(0,256,0,0,0,48);
- if (CheckDemoExit()) return;
+	loadscreen("INTRO04");
+	VI_SetPalette(colors);
+	for(i=0;i<21;i++)
+	{
+		Wait(10);
+		if (CheckDemoExit()) return;
+	}
+	if (CheckDemoExit()) return;
+	VI_FadeOut(0,256,64,64,64,48);
+	if (CheckDemoExit()) return;
 
 
- loadscreen("INTRO06");
- VI_FadeIn(0,256,colors,48);
- for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
-  {
-   printy=160;
-   FN_CenterPrintf("IN SHORT, IF IT'S MOVING AROUND, KILL IT...");
-   Wait(5);
-   }
- for(i=0;i<28;i++)
-  {
-   Wait(10);
-   if (CheckDemoExit()) return;
-   }
- if (CheckDemoExit()) return;
- VI_FadeOut(0,256,0,0,0,48);
- if (CheckDemoExit()) return;
+	loadscreen("INTRO05");
+	VI_FadeIn(0,256,colors,48);
+	for(i=0;i<21;i++)
+	{
+		Wait(10);
+		if (CheckDemoExit()) return;
+	}
+	if (CheckDemoExit()) return;
+	VI_FadeOut(0,256,0,0,0,48);
+	if (CheckDemoExit()) return;
 
 
- loadscreen("INTRO07");
- VI_FadeIn(0,256,colors,48);
- for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
-  {
-   printy=160;
-   FN_CenterPrintf("...AND IF IT'S NOT NAILED DOWN, STEAL IT.");
-   Wait(5);
-   }
- for(i=0;i<28;i++)
-  {
-   Wait(10);
-   if (CheckDemoExit()) return;
-   }
- if (CheckDemoExit()) return;
- VI_FadeOut(0,256,0,0,0,48);
- if (CheckDemoExit()) return;
+	loadscreen("INTRO06");
+	VI_FadeIn(0,256,colors,48);
+	for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
+	{
+		printy=160;
+		FN_CenterPrintf("IN SHORT, IF IT'S MOVING AROUND, KILL IT...");
+		Wait(5);
+	}
+	for(i=0;i<28;i++)
+	{
+		Wait(10);
+		if (CheckDemoExit()) return;
+	}
+	if (CheckDemoExit()) return;
+	VI_FadeOut(0,256,0,0,0,48);
+	if (CheckDemoExit()) return;
 
- loadscreen("INTRO08");
- VI_FadeIn(0,256,colors,48);
- for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
-  {
-   printy=160;
-   FN_CenterPrintf(
-    "YOU'RE A SCAVENGER.  YOU'VE GOT A GUN.\n"
-    "LET'S GET SOME.");
-   Wait(5);
-   }
- for(i=0;i<28;i++)
-  {
-   Wait(10);
-   if (CheckDemoExit()) return;
-   }
- if (CheckDemoExit()) return;
- VI_FadeOut(0,256,0,0,0,48);
- if (CheckDemoExit()) return;
- }
+
+	loadscreen("INTRO07");
+	VI_FadeIn(0,256,colors,48);
+	for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
+	{
+		printy=160;
+		FN_CenterPrintf("...AND IF IT'S NOT NAILED DOWN, STEAL IT.");
+		Wait(5);
+	}
+	for(i=0;i<28;i++)
+	{
+		Wait(10);
+		if (CheckDemoExit()) return;
+	}
+	if (CheckDemoExit()) return;
+	VI_FadeOut(0,256,0,0,0,48);
+	if (CheckDemoExit()) return;
+
+	loadscreen("INTRO08");
+	VI_FadeIn(0,256,colors,48);
+	for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
+	{
+		printy=160;
+		FN_CenterPrintf(
+		"YOU'RE A SCAVENGER.  YOU'VE GOT A GUN.\n"
+		"LET'S GET SOME.");
+		Wait(5);
+	}
+	for(i=0;i<28;i++)
+	{
+		Wait(10);
+		if (CheckDemoExit()) return;
+	}
+	if (CheckDemoExit()) return;
+	VI_FadeOut(0,256,0,0,0,48);
+	if (CheckDemoExit()) return;
+}
 
 
 void intro(void)
@@ -751,32 +752,49 @@ int isCDROM(char drive)
 
 void CheckCDROM(void)
 {
- char          drive;
- struct find_t ffblk;
- char          buffer[80];
+	char drive;
+	struct find_t ffblk;
+	char buffer[80];
+	FILE *f;
 
- if (MS_CheckParm("nocdromcheck"))
-  return;
-#if 0
- printf("CDROM: ");
- for (drive='A';drive<='Z';drive++)
-  {
-   if (isCDROM(drive))
-    {
-     sprintf(buffer,"%c:\\*.*",drive);
-     if (_dos_findfirst(buffer,_A_VOLID,&ffblk) || stricmp(ffblk.name, "GREED"))
-      continue;
-     sprintf(buffer, "%c:\\GREED.SHR",drive);
-     if (_dos_findfirst(buffer,0,&ffblk))
-      continue;
-     cdr_drivenum=drive-'A';
-     break;
-     }
-   }
- if (drive>'Z')
-  MS_Error("CheckCDROM: In Pursuit of Greed CDROM not found!");
- printf("Drive %c\n",cdr_drivenum+'A');
-#endif
+	if (MS_CheckParm("nocdromcheck"))
+	{
+		printf("CheckCDROM: Bypassed!\n");
+		return;
+	}
+
+	printf("CDROM: ");
+
+	/* FS: Check if we have the goodies on the HDD first */
+	f = fopen("GREED.SHR", "rb");
+	if(f)
+	{
+		printf("CheckCDROM: Loading files from HDD\n");
+		sprintf(com_gamedir, "");
+		fclose(f);
+		return;
+	}
+
+	for (drive='A';drive<='Z';drive++)
+	{
+		if (isCDROM(drive))
+		{
+			sprintf(buffer,"%c:\\*.*",drive);
+			if (_dos_findfirst(buffer,_A_VOLID,&ffblk) || stricmp(ffblk.name, "GREED"))
+				continue;
+
+			sprintf(buffer, "%c:\\GREED.SHR",drive);
+			if (_dos_findfirst(buffer,0,&ffblk))
+				continue;
+
+			cdr_drivenum=drive-'A';
+			break;
+		}
+	}
+	if (drive>'Z')
+		MS_Error("CheckCDROM: In Pursuit of Greed CDROM not found!");
+	sprintf(com_gamedir, "%c:\\", cdr_drivenum+'A');
+	printf("Drive %s\n",com_gamedir);
  }
 
 
