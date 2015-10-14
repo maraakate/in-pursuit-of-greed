@@ -196,7 +196,7 @@ char *charinfo[5][27]=  // character profiles
 /**** VARIABLES ****/
 
 byte    colors[768];
-boolean nointro, nextchar;
+boolean nointro, nextchar, nomovies;
 extern  SoundCard SC;
 extern  boolean redo;
 int     cdr_drivenum;
@@ -760,6 +760,7 @@ void CheckCDROM(void)
 	if (MS_CheckParm("nocdromcheck"))
 	{
 		printf("CheckCDROM: Bypassed!\n");
+		nomovies = true; /* FS: Can't play movies if we bypass the CD-ROM! */
 		return;
 	}
 
