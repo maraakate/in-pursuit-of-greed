@@ -36,7 +36,7 @@ blitbuf.obj: blitbuf.asm viewsize.inc
 
 wstub: wstub.c .SYMBOLIC
 	$(CC286) $(CFLAGS2) wstub
-	move wstub.exe E:\watcom\binw
+	move wstub.exe C:\watcom\binw
 	del wstub.obj
 	del greed.exe
 	del *.err

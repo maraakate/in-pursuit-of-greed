@@ -1421,9 +1421,9 @@ void EndGame1(void)
 
  selectsong(22);
 
- sprintf(name,"%c:\\MOVIES\\PRISON1.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\PRISON1.FLI");
  playfli(name,0);
- sprintf(name,"%c:\\MOVIES\\TEMPLE1.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\TEMPLE1.FLI");
  playfli(name,0);
 
  VI_FillPalette(0,0,0);
@@ -1509,11 +1509,11 @@ void EndGame2(void)
 
  selectsong(22);
 
- sprintf(name,"%c:\\MOVIES\\TEMPLE2.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\TEMPLE2.FLI");
  playfli(name,0);
- sprintf(name,"%c:\\MOVIES\\JUMPBAS1.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\JUMPBAS1.FLI");
  playfli(name,0);
- sprintf(name,"%c:\\MOVIES\\JUMPBAS2.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\JUMPBAS2.FLI");
  playfli(name,0);
 
 
@@ -1600,21 +1600,21 @@ void EndGame3(void)
 {
  char name[64];
 
- sprintf(name,"%c:\\MOVIES\\JUMPBAS3.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\JUMPBAS3.FLI");
  playfli(name,0);
- sprintf(name,"%c:\\MOVIES\\JUMPBAS4.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\JUMPBAS4.FLI");
  playfli(name,0);
- sprintf(name,"%c:\\MOVIES\\JUMPBAS5.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\JUMPBAS5.FLI");
  playfli(name,0);
- sprintf(name,"%c:\\MOVIES\\JUMPBAS6.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\JUMPBAS6.FLI");
  playfli(name,0);
- sprintf(name,"%c:\\MOVIES\\JUMPBS6B.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\JUMPBS6B.FLI");
  playfli(name,0);
- sprintf(name,"%c:\\MOVIES\\JUMPBAS7.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\JUMPBAS7.FLI");
  playfli(name,0);
- sprintf(name,"%c:\\MOVIES\\JUMPBAS8.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\JUMPBAS8.FLI");
  playfli(name,0);
- sprintf(name,"%c:\\MOVIES\\JUMPBAS9.FLI",cdr_drivenum+'A');
+ sprintf(name,"MOVIES\\JUMPBAS9.FLI");
  playfli(name,0);
 
  VI_FillPalette(0,0,0);
@@ -2204,10 +2204,10 @@ void MissionBriefing(int map)
      player.shield=200;
      selectsong(99);
 #ifndef GAME2
-     sprintf(name,"%c:\\MOVIES\\PRISON1.FLI",cdr_drivenum+'A');
+     sprintf(name,"MOVIES\\PRISON1.FLI");
      playfli(name,0);
 #endif
-     sprintf(name,"%c:\\MOVIES\\TEMPLE1.FLI",cdr_drivenum+'A');
+     sprintf(name,"MOVIES\\TEMPLE1.FLI");
      playfli(name,0);
      selectsong(map);
 
@@ -2284,12 +2284,12 @@ void MissionBriefing(int map)
      player.shield=200;
      selectsong(99);
 #ifndef GAME3
-     sprintf(name,"%c:\\MOVIES\\TEMPLE2.FLI",cdr_drivenum+'A');
+     sprintf(name,"MOVIES\\TEMPLE2.FLI");
      playfli(name,0);
 #endif
-     sprintf(name,"%c:\\MOVIES\\JUMPBAS1.FLI",cdr_drivenum+'A');
+     sprintf(name,"MOVIES\\JUMPBAS1.FLI");
      playfli(name,0);
-     sprintf(name,"%c:\\MOVIES\\JUMPBAS2.FLI",cdr_drivenum+'A');
+     sprintf(name,"MOVIES\\JUMPBAS2.FLI");
      playfli(name,0);
      selectsong(map);
 

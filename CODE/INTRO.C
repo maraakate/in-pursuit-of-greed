@@ -343,7 +343,7 @@ void MainIntro(void)
 {
  char  path[64];
 
- sprintf(path,"%c:\\MOVIES\\",cdr_drivenum+'A');
+ sprintf(path,"MOVIES\\");
  DemoIntroFlis(path);
  }
 
@@ -757,6 +757,7 @@ void CheckCDROM(void)
 
  if (MS_CheckParm("nocdromcheck"))
   return;
+#if 0
  printf("CDROM: ");
  for (drive='A';drive<='Z';drive++)
   {
@@ -775,6 +776,7 @@ void CheckCDROM(void)
  if (drive>'Z')
   MS_Error("CheckCDROM: In Pursuit of Greed CDROM not found!");
  printf("Drive %c\n",cdr_drivenum+'A');
+#endif
  }
 
 
@@ -814,6 +816,19 @@ void LoadData(void)
    nointro=true;
    }
  InitSound();
+
+ /* FS: Quick toggles */
+ if (MS_CheckParm("simuleyes"))
+ {
+	 SC.vrhelmet = 1;
+	 printf("VRHelmet forced on at startup!\n");
+ }
+ if (MS_CheckParm("nosimuleyes"))
+ {
+	 if (SC.vrhelmet)
+		 printf("VRHelmet Disabled at startup!\n");
+	 SC.vrhelmet = 0;
+ }
  if (SC.vrhelmet==1)
   printf("VRHelmet: SimulEyes VR\n");
  INT_Setup();

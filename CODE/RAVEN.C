@@ -1909,7 +1909,25 @@ void ControlMovement (void)
      else if (strafrate>0) strafrate-=MOVEUNIT;
      }
    }
- else
+
+ if (strafrate<0)
+  {
+   if (!Thrust(player.angle+NORTH,-strafrate))
+    {
+     moverate=0;
+     strafrate=0;
+     }
+   }
+ else if (strafrate>0)
+  {
+   if (!Thrust(player.angle+SOUTH,strafrate))
+    {
+     moverate=0;
+     strafrate=0;
+     }
+   }
+
+// else
   {
    if (strafrate<0) strafrate+=MOVEUNIT;
     else if (strafrate>0) strafrate-=MOVEUNIT;
@@ -1946,23 +1964,6 @@ void ControlMovement (void)
      player.angle+=turnrate;
      }
    player.angle&=ANGLES;
-   }
-
- if (strafrate<0)
-  {
-   if (!Thrust(player.angle+NORTH,-strafrate))
-    {
-     moverate=0;
-     strafrate=0;
-     }
-   }
- else if (strafrate>0)
-  {
-   if (!Thrust(player.angle+SOUTH,strafrate))
-    {
-     moverate=0;
-     strafrate=0;
-     }
    }
 
   /* forward/backwards move */
@@ -2154,7 +2155,6 @@ void newlights(void)
  changelight=0;
  }
 
-
 void ChangeScroll(void)
 {
  if (scrollview==255) return;
@@ -2168,12 +2168,19 @@ void ChangeScroll(void)
  scrollview=0;
  }
 
+int Q_tolower (int c) /* FS: Added */
+{
+	if (c>='A' && c<='Z')
+		c+=('a'-'A');
+	return(c);
+}
 
 void Special_Code(char *s)
 /* secrets */
 {
  scaleobj_t *hsprite_p, *sprite_p;
  int        i;
+ int		strLen, x;
 
  if (netmode && !MS_CheckParm("ravenger"))
   {
@@ -2182,6 +2189,12 @@ void Special_Code(char *s)
    secretindex=0;
    return;
    }
+   
+   /* FS: make sure cheats are tolower in case of caps lock */
+	strLen = strlen(s);
+	for (x = 0; x < strLen; x++)
+		s[x] = Q_tolower(s[x]);
+
  if (stricmp(s,"belfast")==0)
   {
    for (sprite_p=firstscaleobj.next; sprite_p!=&lastscaleobj;sprite_p=sprite_p->next)

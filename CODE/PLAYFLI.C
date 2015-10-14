@@ -229,6 +229,9 @@ boolean playfli(char *fname,longint offset)
  FILE    *f;
  longint delay;
 
+ if(MS_CheckParm("nofli")) /* FS: We don't care about FLI movies normally */
+	 return false;
+
  newascii=false;
  chunkbuf=(byte *)malloc(64000);
  if (chunkbuf==NULL) 

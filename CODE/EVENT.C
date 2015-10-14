@@ -251,7 +251,7 @@ void Event(int eval,boolean netsend)
 #ifdef DEMO
        playfli("GREED.BLO",infotable[CA_GetNamedNum(fliname[zones[i].endeval])].filepos);
 #else
-       sprintf(name,"%c:\\MOVIES\\%s",cdr_drivenum+'A',fliname[zones[i].endeval]);
+       sprintf(name,"MOVIES\\%s", fliname[zones[i].endeval]);
        playfli(name,0);
 //       playfli("E:\\PSYBORG\\MAKEDATA\\FLI\\JETTISON.FLI",0);
 

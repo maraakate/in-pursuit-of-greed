@@ -457,9 +457,11 @@
 #define SN_MON15_DIE       84
 #define SN_WARP            85
 #define SN_SOULSTEALER     86
+/* FS: Unused -- Easter Egg?
 #define SN_TEMPLEEGG       87
 #define SN_KAALEGG         88
-#define SN_BULLET17        89
+*/
+#define SN_BULLET17        51 /* FS: FIXME!  Asset missing! was 89 */
 
 
 /* player special effects */

@@ -61,7 +61,7 @@ wav\alarm1.wav     ; fli #1 sound
 wav\elevhit1.wav   ; elevator start
 wav\elevhit2.wav   ; elevator stop
 wav\pristrig.wav   ; wall switch
-wav\mobius.wav     ; mobius device shot                   
+wav\mobius.wav     ; mobius device shot     [Bullet18]               
 wav\kmanwk.wav     
 wav\kmanfi.wav
 wav\kmandy.wav
@@ -96,6 +96,8 @@ wav\tbosswk.wav
 wav\tbossfi.wav
 wav\tbossdy.wav
 wav\warp.wav            ;monster warp in sound
+;* missing assets
+wav\soul.wav            ;86
 
 ;* color palette ***********************************
 palette.dat     palette
