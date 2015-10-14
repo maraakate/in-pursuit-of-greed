@@ -3287,11 +3287,11 @@ void JamWarps(void)
 
 void SelectNewSong(void)
 {
- songnum++;
- songnum%=32;
- selectsong(songnum);
- newsong=false;
- }
+	songnum++;
+	songnum%=32;
+	selectsong(songnum);
+	newsong=false;
+}
 
 
 void UpdateView(fixed_t px,fixed_t py,fixed_t pz,int angle,int update)
@@ -3885,124 +3885,129 @@ void PlayLoop (void)
 
 void ActionHook (void)
 {
- actionflag = 0;
- }
+	actionflag = 0;
+}
 
 
 void InitData(void)
 {
- int i;
+	int i;
 
- quitgame=false;
- mapmode=0;
- heatmode=false;
- motionmode=false;
- turnrate=0;
- moverate=0;
- fallrate=0;
- strafrate=0;
- MapZoom=8;
- memset(secretbuf,0,20);
- secretindex=0;
-//   demobuffer=CA_CacheLump(CA_GetNamedNum("demo"));
- if (playback)
-  {
-   demobuffer=CA_LoadFile("demo1");
-   recordindex=0;
-   }
- if (recording)
-  {
-   demobuffer=CA_CacheLump(CA_GetNamedNum("demo"));
-   memset(demobuffer,0,RECBUFSIZE);
-   recordindex=0;
-   }
- probe.moveSpeed=MAXPROBE;
- probe.movesize=16<<FRACBITS; // half a tile
- probe.spawnid=playernum;
- ChangeViewSize(true);
- ChangeViewSize(true);
- ChangeViewSize(true);
- ChangeViewSize(true);
- ChangeViewSize(false);
- ChangeViewSize(false);
- ChangeViewSize(false);
- ChangeViewSize(false);
- for (i=0;i<currentViewSize;i++)
-  ChangeViewSize(true);
- resetdisplay();
- }
+	quitgame=false;
+	mapmode=0;
+	heatmode=false;
+	motionmode=false;
+	turnrate=0;
+	moverate=0;
+	fallrate=0;
+	strafrate=0;
+	MapZoom=8;
+	memset(secretbuf,0,20);
+	secretindex=0;
+
+	if (playback)
+	{
+		demobuffer=CA_LoadFile("demo1");
+		recordindex=0;
+	}
+
+	if (recording)
+	{
+		demobuffer=CA_CacheLump(CA_GetNamedNum("demo"));
+		memset(demobuffer,0,RECBUFSIZE);
+		recordindex=0;
+	}
+
+	probe.moveSpeed=MAXPROBE;
+	probe.movesize=16<<FRACBITS; // half a tile
+	probe.spawnid=playernum;
+	ChangeViewSize(true);
+	ChangeViewSize(true);
+	ChangeViewSize(true);
+	ChangeViewSize(true);
+	ChangeViewSize(false);
+	ChangeViewSize(false);
+	ChangeViewSize(false);
+	ChangeViewSize(false);
+
+	for (i=0;i<currentViewSize;i++)
+		ChangeViewSize(true);
+
+	resetdisplay();
+}
 
 
 void SaveDemo(void)
 {
- FILE *f;
+	FILE *f;
 
- f=fopen("demo1","w");
- fwrite(demobuffer,RECBUFSIZE,1,f);
- fclose(f);
- }
+	f=fopen("demo1","w");
+	fwrite(demobuffer,RECBUFSIZE,1,f);
+	fclose(f);
+}
 
 
 void maingame(void)
 {
- SVRDosOption_t svr_options;
+	SVRDosOption_t svr_options;
 
- lock_region((void near *)ControlStub1,(char *)ControlStub2 - (char near *)ControlStub1);
- lock_region(doorlist,sizeof(doorlist));
- lock_region(costable,sizeof(costable));
- lock_region(sintable,sizeof(sintable));
- lock_region(northwall,sizeof(westwall));
- lock_region(westwall,sizeof(northwall));
- lock_region(mapsprites,sizeof(mapsprites));
- lock_region(floorheight,sizeof(floorheight));
- lock_region(ceilingheight,sizeof(ceilingheight));
- lock_region(mapflags,sizeof(mapflags));
- lock_region(floorpic,sizeof(floorpic));
- lock_region(weapons,sizeof(weapons));
- lock_region(weapmove,sizeof(weapmove));
- lock_region(headmove,sizeof(headmove));
- lock_region(floorflags,sizeof(floorflags));
- lock_region(&SC,sizeof(SC));
- lock_region(&BonusItem,23000); // catch all (look at greed.map)
- lock_region(&netmode,sizeof(netmode));
+	lock_region((void near *)ControlStub1,(char *)ControlStub2 - (char near *)ControlStub1);
+	lock_region(doorlist,sizeof(doorlist));
+	lock_region(costable,sizeof(costable));
+	lock_region(sintable,sizeof(sintable));
+	lock_region(northwall,sizeof(westwall));
+	lock_region(westwall,sizeof(northwall));
+	lock_region(mapsprites,sizeof(mapsprites));
+	lock_region(floorheight,sizeof(floorheight));
+	lock_region(ceilingheight,sizeof(ceilingheight));
+	lock_region(mapflags,sizeof(mapflags));
+	lock_region(floorpic,sizeof(floorpic));
+	lock_region(weapons,sizeof(weapons));
+	lock_region(weapmove,sizeof(weapmove));
+	lock_region(headmove,sizeof(headmove));
+	lock_region(floorflags,sizeof(floorflags));
+	lock_region(&SC,sizeof(SC));
+	lock_region(&BonusItem,23000); // catch all (look at greed.map)
+	lock_region(&netmode,sizeof(netmode));
 
- if (SC.vrhelmet==1)
-  {
-   VI_Init(1);
-   SVRDosInit();
-   SVRDosSetMode(SVR_320_200_X);
-   VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
-   VI_SetColor(255,63,63,63);
-   SVRDosSetBlackCode(0);
-   SVRDosSetWhiteCode(255);
-   SVRDosGetOptions(&svr_options);
-   svr_options.pal_protect=1;
-   svr_options.fast_intr=-2;
-   SVRDosSetOptions(&svr_options);
-   SVRDosSetRegistration(TRUE);
-   }
- else
-  VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
+	if (SC.vrhelmet==1)
+	{
+		VI_Init(1);
+		SVRDosInit();
+		SVRDosSetMode(SVR_320_200_X);
+		VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
+		VI_SetColor(255,63,63,63);
+		SVRDosSetBlackCode(0);
+		SVRDosSetWhiteCode(255);
+		SVRDosGetOptions(&svr_options);
+		svr_options.pal_protect=1;
+		svr_options.fast_intr=-2;
+		SVRDosSetOptions(&svr_options);
+		SVRDosSetRegistration(TRUE);
+	}
+	else
+		VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
 
- InitData();
- INT_TimerHook(PlayerCommand);   // the players actions are sampled by an interrupt
- newlights();
- PlayLoop();
+	InitData();
+	INT_TimerHook(PlayerCommand);   // the players actions are sampled by an interrupt
+	newlights();
+	PlayLoop();
 
- if (SC.vrhelmet==1)
-  {
-   SVRDosSetRegistration(FALSE);
-   SVRDosExit();
-   free(screen);
-   VI_Init(0);
-   }
+	if (SC.vrhelmet==1)
+	{
+		SVRDosSetRegistration(FALSE);
+		SVRDosExit();
+		free(screen);
+		VI_Init(0);
+	}
 
- VI_SetVGAMode();
+	VI_SetVGAMode();
 
- player.timecount=timecount;
- if (netmode) NetQuitGame();
- if (recording) SaveDemo();
- dSaveSetup(&SC,"SETUP.CFG");
- playback=false;
- }
-
+	player.timecount=timecount;
+	if (netmode)
+		NetQuitGame();
+	if (recording)
+		SaveDemo();
+	dSaveSetup(&SC,"SETUP.CFG");
+	playback=false;
+}
