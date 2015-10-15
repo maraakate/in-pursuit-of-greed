@@ -42,38 +42,39 @@
 #define DEFAULTVRDIST     157286
 #define DEFAULTVRANGLE    4
 
-player_t player;
-byte     resizeScreen, biggerScreen, warpActive, currentViewSize=0;
-longint  keyboardDelay, frames, weapdelay, spritemovetime, secretdelay,
-     RearViewTime, RearViewDelay, inventorytime;
-font_t   *font1, *font2, *font3;
-pic_t    *weaponpic[7], *statusbar[4];
-byte     *backdrop;
-byte     *backdroplookup[256];
-boolean  changingweapons, weaponlowering, quitgame, togglemapmode,
-     toggleheatmode, heatmode, godmode, togglemotionmode, motionmode,
-     hurtborder, recording, playback, activatemenu, specialcode,
-     debugmode, gameloaded, nospawn, doorsound, deadrestart, ticker,
-     togglegoalitem, waterdrop, gamepause, ExitLevel, exitexists, warpjammer,
-     paused, QuickExit, autorun, ToggleRearView, RearViewOn, checktrigger,
-     activatehelp, useitem, toggleautorun, goiright, goileft, activatebrief,
-     midgetmode, autotarget=1, toggleautotarget, adjustvrangle;
-float	 adjustvrdist;
-int      weapmode, newweapon, weaponychange, headbob, weapbob, moveforward,
-     changelight, lighting, wbobcount, turnrate, mapmode, secretindex,
-     scrollview, doorx, doory, MapZoom, Warping, goalitem, specialeffect,
-     falldamage, netmode, wallanimcount, netmsgindex, netmsgstatus,
-     playerturnspeed=8, turnunit=2, exitx, exity, songnum, enemyviewmode;
-fixed_t  moverate, strafrate, fallrate, WarpX, WarpY;
-longint  wallanimationtime, recordindex, netsendtime, specialeffecttime,
-     SwitchTime, nethurtsoundtime;
-byte     *demobuffer;
-byte     demokb[NUMCODES];
-char     secretbuf[30];
-char     netmsg[30];
-byte     rearbuf[64*64];
-bonus_t  BonusItem;
-boolean  SaveTheScreen, redo, newsong;
+player_t	player;
+byte		resizeScreen, biggerScreen, warpActive, currentViewSize=0;
+longint		keyboardDelay, frames, weapdelay, spritemovetime, secretdelay,
+			RearViewTime, RearViewDelay, inventorytime;
+font_t		*font1, *font2, *font3;
+pic_t		*weaponpic[7], *statusbar[4];
+byte		*backdrop;
+byte		*backdroplookup[256];
+boolean		changingweapons, weaponlowering, quitgame, togglemapmode,
+			toggleheatmode, heatmode, godmode, togglemotionmode, motionmode,
+			hurtborder, recording, playback, activatemenu, specialcode,
+			debugmode, gameloaded, nospawn, doorsound, deadrestart, ticker,
+			togglegoalitem, waterdrop, gamepause, ExitLevel, exitexists, warpjammer,
+			paused, QuickExit, autorun, ToggleRearView, RearViewOn, checktrigger,
+			activatehelp, useitem, toggleautorun, goiright, goileft, activatebrief,
+			midgetmode, autotarget=1, toggleautotarget, adjustvrangle;
+float		adjustvrdist;
+int			weapmode, newweapon, weaponychange, headbob, weapbob, moveforward,
+			changelight, lighting, wbobcount, turnrate, mapmode, secretindex,
+			scrollview, doorx, doory, MapZoom, Warping, goalitem, specialeffect,
+			falldamage, netmode, wallanimcount, netmsgindex, netmsgstatus,
+			playerturnspeed=8, turnunit=2, exitx, exity, songnum, enemyviewmode;
+fixed_t		moverate, strafrate, fallrate, WarpX, WarpY;
+longint		wallanimationtime, recordindex, netsendtime, specialeffecttime,
+			SwitchTime, nethurtsoundtime;
+byte		*demobuffer;
+byte		demokb[NUMCODES];
+char		secretbuf[30];
+char		netmsg[30];
+byte		rearbuf[64*64];
+bonus_t		BonusItem;
+boolean		SaveTheScreen, redo, newsong;
+boolean		activatesave, activateload;
 
 extern entry_t   entries[1024], *entry_p;
 extern int       frameon, rtimecount;
@@ -1631,6 +1632,18 @@ void ControlMovement (void)
 		keyboardDelay=timecount+KBDELAY;
 	}
 
+	if (keyboard[SC_F2] && timecount>keyboardDelay)
+	{
+		activatesave=true;
+		keyboardDelay=timecount+KBDELAY;
+	}
+
+	if (keyboard[SC_F3] && timecount>keyboardDelay)
+	{
+		activateload=true;
+		keyboardDelay=timecount+KBDELAY;
+	}
+
 	if ((keyboard[SC_F4] || (keyboard[SC_ALT] && keyboard[SC_Q])) && timecount>keyboardDelay)
 		QuickExit=true;
 
@@ -1933,6 +1946,15 @@ void ControlMovement (void)
 
 			if (strafrate<-modifiedSpeed)
 				strafrate+=modifiedMoveUnit;
+			if (in_button[bt_east])
+			{
+				player.angle-=strafrate;
+			}
+			else if (in_button[bt_west])
+			{
+				player.angle+=strafrate;
+			}
+
 		}
 		if (in_button[bt_east] || in_button[bt_slideright])
 		{
@@ -1940,6 +1962,15 @@ void ControlMovement (void)
 
 			if (strafrate>modifiedSpeed)
 				strafrate-=modifiedMoveUnit;
+			if (in_button[bt_east])
+			{
+				player.angle+=strafrate;
+			}
+			else if (in_button[bt_west])
+			{
+				player.angle-=strafrate;
+			}
+
 		}
 		else if (!in_button[bt_west] && !in_button[bt_slideleft])
 		{
@@ -1948,22 +1979,24 @@ void ControlMovement (void)
 			else if (strafrate>0)
 				strafrate-=MOVEUNIT;
 		}
+
+		player.angle&=ANGLES;
 	}
 
 	if (strafrate<0)
 	{
 		if (!Thrust(player.angle+NORTH,-strafrate))
  		{
-			moverate=0;
-			strafrate=0;
+//			moverate=0;
+//			strafrate=0;
 		}
 	}
 	else if (strafrate>0)
 	{
 		if (!Thrust(player.angle+SOUTH,strafrate))
 		{
-			moverate=0;
-			strafrate=0;
+//			moverate=0;
+//			strafrate=0;
 		}
 	}
 
@@ -3136,80 +3169,95 @@ void DrawHolo(void)
  }
 
 
-void RunMenu(void)
+void RunMenu(int menu)
 {
- byte *vrscr;
- int   i;
+	byte *vrscr;
+	int   i;
 
- if (SC.vrhelmet==1)
-  {
-   SVRDosSetRegistration(FALSE);
-   SVRDosSetMode(SVR_320_200);
-   vrscr=screen;
-   screen=(byte*)0xA0000;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   memcpy(screen,vrscr,64000);
-   }
- player.timecount=timecount;
- ShowMenu(0);
- if (!netmode) timecount=player.timecount;
- activatemenu=false;
- INT_TimerHook(PlayerCommand);
- keyboardDelay=timecount+KBDELAY;
- if (SC.vrhelmet==1)
-  {
-   screen=vrscr;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   SVRDosSetMode(SVR_320_200_X);
-   VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
-   VI_SetColor(255,63,63,63);
-   SVRDosSetBlackCode(0);
-   SVRDosSetWhiteCode(255);
-   SVRDosSetRegistration(TRUE);
-   SVRDosSetImage(LEFT,0,0,320,200,screen);
-   SVRDosSetImage(RIGHT,0,0,320,200,screen);
-   }
- }
+	if (SC.vrhelmet==1)
+	{
+		SVRDosSetRegistration(FALSE);
+		SVRDosSetMode(SVR_320_200);
+		vrscr=screen;
+		screen=(byte*)0xA0000;
 
+		for (i=0;i<SCREENHEIGHT;i++)
+			ylookup[i]=screen+i*SCREENWIDTH;
+
+		memcpy(screen,vrscr,64000);
+	}
+
+	player.timecount=timecount;
+	ShowMenu(menu);
+
+	if (!netmode)
+		timecount=player.timecount;
+
+	activatemenu=false;
+	activatesave=false;
+	activateload=false;
+
+	INT_TimerHook(PlayerCommand);
+	keyboardDelay=timecount+KBDELAY;
+
+	if (SC.vrhelmet==1)
+	{
+		screen=vrscr;
+
+		for (i=0;i<SCREENHEIGHT;i++)
+			ylookup[i]=screen+i*SCREENWIDTH;
+
+		SVRDosSetMode(SVR_320_200_X);
+		VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
+		VI_SetColor(255,63,63,63);
+		SVRDosSetBlackCode(0);
+		SVRDosSetWhiteCode(255);
+		SVRDosSetRegistration(TRUE);
+		SVRDosSetImage(LEFT,0,0,320,200,screen);
+		SVRDosSetImage(RIGHT,0,0,320,200,screen);
+	}
+}
 
 void RunHelp(void)
 {
- byte *vrscr;
- int   i;
+	byte *vrscr;
+	int   i;
 
- if (SC.vrhelmet==1)
-  {
-   SVRDosSetRegistration(FALSE);
-   SVRDosSetMode(SVR_320_200);
-   vrscr=screen;
-   screen=(byte*)0xA0000;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   memcpy(screen,vrscr,64000);
-   }
- player.timecount=timecount;
- INT_TimerHook(NULL);
- ShowHelp();
- INT_TimerHook(PlayerCommand);
- activatehelp=false;
- timecount=player.timecount;
- keyboardDelay=timecount+KBDELAY;
- if (SC.vrhelmet==1)
-  {
-   VI_SetColor(255,63,63,63);
-   SVRDosSetBlackCode(0);
-   SVRDosSetWhiteCode(255);
-   screen=vrscr;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   SVRDosSetMode(SVR_320_200_X);
-   SVRDosSetRegistration(TRUE);
-   SVRDosSetImage(LEFT,0,0,320,200,screen);
-   SVRDosSetImage(RIGHT,0,0,320,200,screen);
-   }
- }
+	if (SC.vrhelmet==1)
+	{
+		SVRDosSetRegistration(FALSE);
+		SVRDosSetMode(SVR_320_200);
+		vrscr=screen;
+		screen=(byte*)0xA0000;
+		for (i=0;i<SCREENHEIGHT;i++)
+			ylookup[i]=screen+i*SCREENWIDTH;
+		memcpy(screen,vrscr,64000);
+	}
+
+	player.timecount=timecount;
+	INT_TimerHook(NULL);
+	ShowHelp();
+	INT_TimerHook(PlayerCommand);
+	activatehelp=false;
+	timecount=player.timecount;
+	keyboardDelay=timecount+KBDELAY;
+
+	if (SC.vrhelmet==1)
+	{
+		VI_SetColor(255,63,63,63);
+		SVRDosSetBlackCode(0);
+		SVRDosSetWhiteCode(255);
+		screen=vrscr;
+
+		for (i=0;i<SCREENHEIGHT;i++)
+			ylookup[i]=screen+i*SCREENWIDTH;
+
+		SVRDosSetMode(SVR_320_200_X);
+		SVRDosSetRegistration(TRUE);
+		SVRDosSetImage(LEFT,0,0,320,200,screen);
+		SVRDosSetImage(RIGHT,0,0,320,200,screen);
+	}
+}
 
 
 void RunQuickExit(void)
@@ -3916,25 +3964,29 @@ void PlayLoop (void)
      RF_BlitView();
      }
 
-   if (SaveTheScreen) GrabTheScreen();
+	if (SaveTheScreen) GrabTheScreen();
 
-   if (newsong) SelectNewSong();
+	if (newsong) SelectNewSong();
 
-   if (activatemenu) RunMenu();
+	if (activatemenu) RunMenu(0);
 
-   if (activatehelp) RunHelp();
+	if (activatesave) RunMenu(3);
+	
+	if (activateload) RunMenu(2);
 
-   if (activatebrief) RunBrief();
+	if (activatehelp) RunHelp();
 
-   TimeUpdate();
+	if (activatebrief) RunBrief();
 
-   if (QuickExit) RunQuickExit();
+	TimeUpdate();
 
-   if (netmode) NetGetData();
+	if (QuickExit) RunQuickExit();
 
-   if (paused || netpaused) RunPause();
+	if (netmode) NetGetData();
 
-   ++frames;
+	if (paused || netpaused) RunPause();
+
+	++frames;
 
 /* update sprite movement */
    TimeUpdate();
@@ -3972,14 +4024,12 @@ void PlayLoop (void)
 
    if (netmode) NetGetData();
    }
- }
-
+}
 
 void ActionHook (void)
 {
 	actionflag = 0;
 }
-
 
 void InitData(void)
 {

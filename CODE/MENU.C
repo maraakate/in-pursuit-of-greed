@@ -758,173 +758,172 @@ GetSavedName(int menucursor)
 
 void Execute(int level,int cursor)
 {
- switch (level)
-  {
-   case 0: // main menu
-    switch (cursor)
-     {
-      case 0: // new game
-       if (!netmode) ShowMenuLevel(1);
-       break;
-      case 1: // quit
-       if (ShowQuit(MenuCommand))
+	switch (level)
 	{
-	 quitgame=true;
-	 quitmenu=true;
-	 }
-       break;
-      case 2: // load
-       if (!netmode) ShowMenuLevel(2);
-       break;
-      case 3: // save
-       if (!netmode && gameloaded) ShowMenuLevel(3);
-       break;
-      case 4: // volume menu
-       ShowMenuLevel(4);
-       break;
-      case 5: // info
-       unlock_region((void near *)MenuCommand,(char *)MenuStub - (char near *)MenuCommand);
-       INT_TimerHook(NULL);
-       MouseHide();
-       ShowHelp();
-       MouseShow();
-       lock_region((void near *)MenuCommand,(char *)MenuStub - (char near *)MenuCommand);
-       INT_TimerHook(MenuCommand);
-       break;
-      case 6: // resume
-       quitmenu=true;
-       break;
-      }
-    break;
-   case 1: // char selection
-    switch (cursor)
-     {
-      case 0: // quit
-       if (ShowQuit(MenuCommand))
-	{
-	 quitgame=true;
-	 quitmenu=true;
-	 }
-       break;
-      case 1:
-      case 2:
-      case 3:
-      case 4:
-      case 5:
-       identity=cursor-1;
-       ShowMenuLevel(5);
-       break;
-      case 6: // resume
-       downlevel=true;
-       break;
-      }
-    break;
-   case 2: // load menu
-    switch (cursor)
-     {
-      case 0: // quit
-       if (ShowQuit(MenuCommand))
-	{
-	 quitgame=true;
-	 quitmenu=true;
-	 }
-       break;
-      case 11: // back
-       downlevel=true;
-       break;
-      default:
-       MouseHide();
-       LoadGame(menucursor-1);
-       quitmenu=true;
-       MouseShow();
-       saveposition=cursor;
-       break;
-      }
-    break;
-   case 3: // save menu
-    switch (cursor)
-     {
-      case 0: // quit
-       if (ShowQuit(MenuCommand))
-	{
-	 quitgame=true;
-	 quitmenu=true;
-	 }
-       break;
-      case 11: // back
-       downlevel=true;
-       break;
-      default:
-       GetSavedName(menucursor-1);
-       saveposition=cursor;
-       break;
-      }
-    break;
-   case 4: // option menu
-    switch (cursor)
-     {
-      case 0:
-       ShowMenuLevel(1);
-       break;
-      case 1:
-       if (ShowQuit(MenuCommand))
-	{
-	 quitgame=true;
-	 quitmenu=true;
-	 }
-       break;
-      case 2: // music vol
-      case 3: // sound vol
-      case 4: // violence
-      case 5: // animations
-      case 6: // ambient light
-      case 7: // screen size
-      case 8: // camera delay
-       break;
-      case 9:
-       downlevel=true;
-       break;
-      }
-    break;
-   case 5: // difficulty selection
-    switch (cursor)
-     {
-      case 0: // quit
-       if (ShowQuit(MenuCommand))
-	{
-	 quitgame=true;
-	 quitmenu=true;
-	 }
-       break;
-      case 1:
-      case 2:
-      case 3:
-      case 4:
-      case 5:
-      case 6:
-       timecount=0;
-       frames=0;
-       MouseHide();
+	case 0: // main menu
+		switch (cursor)
+		{
+		case 0: // new game
+			if (!netmode) ShowMenuLevel(1);
+			break;
+		case 1: // quit
+			if (ShowQuit(MenuCommand))
+			{
+			quitgame=true;
+			quitmenu=true;
+			}
+			break;
+		case 2: // load
+			if (!netmode) ShowMenuLevel(2);
+			break;
+		case 3: // save
+			if (!netmode && gameloaded) ShowMenuLevel(3);
+			break;
+		case 4: // volume menu
+			ShowMenuLevel(4);
+			break;
+		case 5: // info
+			unlock_region((void near *)MenuCommand,(char *)MenuStub - (char near *)MenuCommand);
+			INT_TimerHook(NULL);
+			MouseHide();
+			ShowHelp();
+			MouseShow();
+			lock_region((void near *)MenuCommand,(char *)MenuStub - (char near *)MenuCommand);
+			INT_TimerHook(MenuCommand);
+			break;
+		case 6: // resume
+			quitmenu=true;
+			break;
+		}
+		break;
+	case 1: // char selection
+		switch (cursor)
+		{
+		case 0: // quit
+			if (ShowQuit(MenuCommand))
+			{
+				quitgame=true;
+				quitmenu=true;
+			}
+			break;
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+		case 5:
+			identity=cursor-1;
+			ShowMenuLevel(5);
+			break;
+		case 6: // resume
+			downlevel=true;
+			break;
+		}
+		break;
+	case 2: // load menu
+		switch (cursor)
+		{
+			case 0: // quit
+				if (ShowQuit(MenuCommand))
+				{
+					quitgame=true;
+					quitmenu=true;
+				}
+				break;
+			case 11: // back
+				downlevel=true;
+				break;
+			default:
+				MouseHide();
+				LoadGame(menucursor-1);
+				quitmenu=true;
+				MouseShow();
+				saveposition=cursor;
+				break;
+		}
+		break;
+	case 3: // save menu
+		switch (cursor)
+		{
+		case 0: // quit
+			if (ShowQuit(MenuCommand))
+			{
+				quitgame=true;
+				quitmenu=true;
+			}
+			break;
+		case 11: // back
+			downlevel=true;
+			break;
+		default:
+			GetSavedName(menucursor-1);
+			saveposition=cursor;
+			break;
+		}
+	    break;
+	case 4: // option menu
+	    switch (cursor)
+		{
+		case 0:
+			ShowMenuLevel(1);
+			break;
+		case 1:
+			if (ShowQuit(MenuCommand))
+			{
+				quitgame=true;
+				quitmenu=true;
+			}
+			break;
+		case 2: // music vol
+		case 3: // sound vol
+		case 4: // violence
+		case 5: // animations
+		case 6: // ambient light
+		case 7: // screen size
+		case 8: // camera delay
+			break;
+		case 9:
+			downlevel=true;
+			break;
+		}
+	    break;
+	case 5: // difficulty selection
+		switch (cursor)
+		{
+		case 0: // quit
+			if (ShowQuit(MenuCommand))
+			{
+				quitgame=true;
+				quitmenu=true;
+			}
+			break;
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+		case 5:
+		case 6:
+			timecount=0;
+			frames=0;
+			MouseHide();
 #ifdef GAME1
-       newplayer(0,identity,6-cursor);
+			newplayer(0,identity,6-cursor);
 #elif defined(GAME2)
-       newplayer(8,identity,6-cursor);
+			newplayer(8,identity,6-cursor);
 #elif defined(GAME3)
-       newplayer(16,identity,6-cursor);
+			newplayer(16,identity,6-cursor);
 #else
-       newplayer(0,identity,6-cursor);
+			newplayer(0,identity,6-cursor);
 #endif
-       MouseShow();
-       quitmenu=true;
-       break;
-      case 7:
-       ShowMenuLevel(1);
-       break;
-      }
-    break;
-   }
- }
-
+			MouseShow();
+			quitmenu=true;
+			break;
+		case 7:
+			ShowMenuLevel(1);
+			break;
+		}
+		break;
+	}
+}
 
 void MenuAnimate(void)
 {

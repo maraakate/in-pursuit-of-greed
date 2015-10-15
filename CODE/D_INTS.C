@@ -204,92 +204,94 @@ end:
 void INT_ReadControls(void)
 /* read in input controls */
 {
- int i, c, k, jx, jy;
+	int i, c, k, jx, jy;
 
- memset(in_button,0,sizeof(in_button));
- for(i=0;i<NUMBUTTONS;i++)
-  if (keyboard[scanbuttons[i]])
-   in_button[i]=1;
+	memset(in_button,0,sizeof(in_button));
+	for(i=0;i<NUMBUTTONS;i++)
+		if (keyboard[scanbuttons[i]])
+			in_button[i]=1;
 
- if (mouseinstalled)
-  {
- if (mdx>=MOUSESENSE)
-    {
-     in_button[bt_east]=2;
-     mdx-=MOUSESENSE;
-     }
-   else if (mdx<=-MOUSESENSE)
-    {
-     in_button[bt_west]=2;
-     mdx+=MOUSESENSE;
-     }
-   if (mdy>=MOUSESENSE)
-    {
-     in_button[bt_south]=2;
-     mdy-=MOUSESENSE;
-     }
-   else if (mdy<=-MOUSESENSE)
-    {
-     in_button[bt_north]=2;
-     mdy+=MOUSESENSE;
-     }
-/*   if (mdx>0)
-    in_button[bt_east]=2;
-   else if (mdx<0)
-    in_button[bt_west]=2;
-   if (mdy>0)
-    in_button[bt_south]=2;
-   else if (mdx<0)
-    in_button[bt_north]=2;
-   mdx=0;
-   mdy=0;  */
+	if (mouseinstalled)
+	{
+		if (mdx>=MOUSESENSE)
+		{
+ 		    in_button[bt_east]=2;
+ 		    mdx-=MOUSESENSE;
+ 	    }
+		else if (mdx<=-MOUSESENSE)
+		{
+			in_button[bt_west]=2;
+			mdx+=MOUSESENSE;
+		}
+		if (mdy>=MOUSESENSE)
+		{
+			in_button[bt_south]=2;
+			mdy-=MOUSESENSE;
+		}
+		else if (mdy<=-MOUSESENSE)
+		{
+			in_button[bt_north]=2;
+			mdy+=MOUSESENSE;
+		}
 
-   if (b1) in_button[SC.leftbutton]=2;
-   if (b2) in_button[SC.rightbutton]=2;
-   }
+		if (b1)
+			in_button[SC.leftbutton]=2;
+		if (b2)
+			in_button[SC.rightbutton]=2;
+	}
 
- if (joyinstalled)
-  {
-   _disable();
-   outp(JOYPORT,0xff);
-   c=inp(JOYPORT);
-   j1=((c&16)>>4)^1;
-   j2=((c&32)>>5)^1;
-   for (k=0;c&3;k++)
-    {
-     if (c&1) jx=k;
-     if (c&2) jy=k;
-     c=inp(JOYPORT);
-     }
-   _enable();
-   jx-=jcenx;
-   jy-=jceny;
-   if (jx>xsense)
-    jx-=xsense;  // remove trash results
-   else if (jx<-xsense)
-    jx+=xsense;
-   else
-    jx=0;
-   if (jy>ysense)
-    jy-=ysense;
-   else if (jy<-ysense)
-    jy+=ysense;
-   else
-    jy=0;
-   if (jx>0)
-    in_button[bt_east]=3;
-   else if (jx<0)
-    in_button[bt_west]=3;
-   if (jy>0)
-    in_button[bt_south]=3;
-   else if (jy<0)
-    in_button[bt_north]=3;
-   if (j1)
-    in_button[SC.joybut1]=3;
-   if (j2)
-    in_button[SC.joybut2]=3;
-   }
- }
+	if (joyinstalled)
+	{
+		_disable();
+		outp(JOYPORT,0xff);
+		c=inp(JOYPORT);
+		j1=((c&16)>>4)^1;
+		j2=((c&32)>>5)^1;
+
+		for (k=0;c&3;k++)
+		{
+			if (c&1)
+				jx=k;
+			if (c&2)
+				jy=k;
+
+			c=inp(JOYPORT);
+		}
+	   _enable();
+
+	   jx-=jcenx;
+	   jy-=jceny;
+
+		if (jx>xsense)
+			jx-=xsense;  // remove trash results
+		else if (jx<-xsense)
+			jx+=xsense;
+		else
+			jx=0;
+
+		if (jy>ysense)
+			jy-=ysense;
+		else if (jy<-ysense)
+			jy+=ysense;
+		else
+		    jy=0;
+
+		if (jx>0)
+		    in_button[bt_east]=3;
+		else if (jx<0)
+			in_button[bt_west]=3;
+
+		if (jy>0)
+			in_button[bt_south]=3;
+		else if (jy<0)
+			in_button[bt_north]=3;
+
+		if (j1)
+			in_button[SC.joybut1]=3;
+		if (j2)
+			in_button[SC.joybut2]=3;
+	}
+}
 
 /*============================================================================*/
 
