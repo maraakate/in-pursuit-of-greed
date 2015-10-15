@@ -46,4 +46,5 @@ clean: .SYMBOLIC
 	del *.lst
 	del *.map
 	del *.exe
+	del *.obj
 	del ..\*.swp

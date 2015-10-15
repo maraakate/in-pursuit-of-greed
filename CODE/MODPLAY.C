@@ -85,143 +85,163 @@ void StopMusic(void)
 
 void InitSound(void)
 {
- int     i;
- fixed_t s, sfrac;
- boolean autodetect, noconfig;
+	int     i;
+	fixed_t s, sfrac;
+	boolean autodetect, noconfig;
 
- MusicPresent=false;
- dRegisterDrivers();
- autodetect=false;
- noconfig=false;
- if (dLoadSetup(&SC,"SETUP.CFG"))     /* load config file */
-  {
-   noconfig=true;
-   printf("Sound:\tSETUP.CFG not found\n");
-   printf("\tAuto-Detection=");
-   autodetect=dAutoDetect(&SC);
+	MusicPresent=false;
+	dRegisterDrivers();
+	autodetect=false;
+	noconfig=false;
 
-   SC.ambientlight=2048;      // load all defaults
-   SC.violence=true;
-   SC.animation=true;
-   SC.musicvol=100;
-   SC.sfxvol=128;
-   SC.ckeys[0]=scanbuttons[bt_run];
-   SC.ckeys[1]=scanbuttons[bt_jump];
-   SC.ckeys[2]=scanbuttons[bt_straf];
-   SC.ckeys[3]=scanbuttons[bt_fire];
-   SC.ckeys[4]=scanbuttons[bt_use];
-   SC.ckeys[5]=scanbuttons[bt_useitem];
-   SC.ckeys[6]=scanbuttons[bt_asscam];
-   SC.ckeys[7]=scanbuttons[bt_lookup];
-   SC.ckeys[8]=scanbuttons[bt_lookdown];
-   SC.ckeys[9]=scanbuttons[bt_centerview];
-   SC.ckeys[10]=scanbuttons[bt_slideleft];
-   SC.ckeys[11]=scanbuttons[bt_slideright];
-   SC.ckeys[12]=scanbuttons[bt_invleft];
-   SC.ckeys[13]=scanbuttons[bt_invright];
-   SC.inversepan=false;
-   SC.screensize=0;
-   SC.camdelay=35;
-   SC.effecttracks=4;
-   SC.mouse=1;
-   SC.joystick=0;
+	/* FS: FIXME: This is entirely misleading being in the Audio setup routines! */
+	if (dLoadSetup(&SC,"SETUP.CFG"))     /* load config file */
+	{
+		noconfig=true;
+		printf("Sound:\tSETUP.CFG not found\n");
+		printf("\tAuto-Detection=");
+		autodetect=dAutoDetect(&SC);
 
-   SC.chartype=0;
-   SC.socket=1234;
-   SC.numplayers=2;
-   SC.serplayers=1;
-   SC.com=1;
-   SC.rightbutton=bt_north;
-   SC.leftbutton=bt_fire;
-   SC.joybut1=bt_fire;
-   SC.joybut2=bt_straf;
-   strncpy(SC.dialnum,"           ",12);
-   strncpy(SC.netname,"           ",12);
-   SC.netmap=22;
-   SC.netdifficulty=2;
-   SC.mousesensitivity=32;
-   SC.turnspeed=8;
-   SC.turnaccel=2;
+		SC.ambientlight=2048;      // load all defaults
+		SC.violence=true;
+		SC.animation=true;
+		SC.musicvol=100;
+		SC.sfxvol=128;
+		SC.ckeys[0]=scanbuttons[bt_run];
+		SC.ckeys[1]=scanbuttons[bt_jump];
+		SC.ckeys[2]=scanbuttons[bt_straf];
+		SC.ckeys[3]=scanbuttons[bt_fire];
+		SC.ckeys[4]=scanbuttons[bt_use];
+		SC.ckeys[5]=scanbuttons[bt_useitem];
+		SC.ckeys[6]=scanbuttons[bt_asscam];
+		SC.ckeys[7]=scanbuttons[bt_lookup];
+		SC.ckeys[8]=scanbuttons[bt_lookdown];
+		SC.ckeys[9]=scanbuttons[bt_centerview];
+		SC.ckeys[10]=scanbuttons[bt_slideleft];
+		SC.ckeys[11]=scanbuttons[bt_slideright];
+		SC.ckeys[12]=scanbuttons[bt_invleft];
+		SC.ckeys[13]=scanbuttons[bt_invright];
+		/* FS: So we can AWSD */
+		SC.ckeys[14]=scanbuttons[bt_north];
+		SC.ckeys[15]=scanbuttons[bt_south];
+		SC.ckeys[16]=scanbuttons[bt_motionsensor];
 
-   SC.vrhelmet=0;
-   SC.vrangle=DEFAULTVRANGLE;
-   SC.vrdist=DEFAULTVRDIST;
+		SC.inversepan=false;
+		SC.screensize=0;
+		SC.camdelay=35;
+		SC.effecttracks=4;
+		SC.mouse=1;
+		SC.joystick=0;
 
-   lighting=1;
-   changelight=SC.ambientlight;
+		SC.chartype=0;
+		SC.socket=1234;
+		SC.numplayers=2;
+		SC.serplayers=1;
+		SC.com=1;
+		SC.rightbutton=bt_north;
+		SC.leftbutton=bt_fire;
+		SC.joybut1=bt_fire;
+		SC.joybut2=bt_straf;
+		strncpy(SC.dialnum,"           ",12);
+		strncpy(SC.netname,"           ",12);
+		SC.netmap=22;
+		SC.netdifficulty=2;
+		SC.mousesensitivity=32;
+		SC.turnspeed=8;
+		SC.turnaccel=2;
 
-   if (autodetect)
-    {
-     printf("Failed\n");
-     MusicError=1;
-     return;
-     }
-   else printf("Success\n");
-   }
+		SC.vrhelmet=0;
+		SC.vrangle=DEFAULTVRANGLE;
+		SC.vrdist=DEFAULTVRDIST;
 
- MusicSwapChannels=SC.inversepan;
+		lighting=1;
+		changelight=SC.ambientlight;
 
- scanbuttons[bt_run]=SC.ckeys[0];
- scanbuttons[bt_jump]=SC.ckeys[1];
- scanbuttons[bt_straf]=SC.ckeys[2];
- scanbuttons[bt_fire]=SC.ckeys[3];
- scanbuttons[bt_use]=SC.ckeys[4];
- scanbuttons[bt_useitem]=SC.ckeys[5];
- scanbuttons[bt_asscam]=SC.ckeys[6];
- scanbuttons[bt_lookup]=SC.ckeys[7];
- scanbuttons[bt_lookdown]=SC.ckeys[8];
- scanbuttons[bt_centerview]=SC.ckeys[9];
- scanbuttons[bt_slideleft]=SC.ckeys[10];
- scanbuttons[bt_slideright]=SC.ckeys[11];
- scanbuttons[bt_invleft]=SC.ckeys[12];
- scanbuttons[bt_invright]=SC.ckeys[13];
+		if (autodetect)
+		{
+			printf("Failed\n");
+			MusicError=1;
+			return;
+		}
+		else
+			printf("Success\n");
+	}
 
- lighting=1;
- changelight=SC.ambientlight;
- playerturnspeed=SC.turnspeed;
- turnunit=SC.turnaccel;
+	MusicSwapChannels=SC.inversepan;
 
- effecttracks=SC.effecttracks;
+	scanbuttons[bt_run]=SC.ckeys[0];
+	scanbuttons[bt_jump]=SC.ckeys[1];
+	scanbuttons[bt_straf]=SC.ckeys[2];
+	scanbuttons[bt_fire]=SC.ckeys[3];
+	scanbuttons[bt_use]=SC.ckeys[4];
+	scanbuttons[bt_useitem]=SC.ckeys[5];
+	scanbuttons[bt_asscam]=SC.ckeys[6];
+	scanbuttons[bt_lookup]=SC.ckeys[7];
+	scanbuttons[bt_lookdown]=SC.ckeys[8];
+	scanbuttons[bt_centerview]=SC.ckeys[9];
+	scanbuttons[bt_slideleft]=SC.ckeys[10];
+	scanbuttons[bt_slideright]=SC.ckeys[11];
+	scanbuttons[bt_invleft]=SC.ckeys[12];
+	scanbuttons[bt_invright]=SC.ckeys[13];
+	/* FS: So we can AWSD */
+	scanbuttons[bt_north]=SC.ckeys[14];
+	scanbuttons[bt_south]=SC.ckeys[15];
+	scanbuttons[bt_motionsensor]=SC.ckeys[16];
 
- if (SC.ID==ID_NONE)
-  {
-   MusicError=2;
-   return;
-   }                                  /* report info */
- else
-  {
-   if (noconfig==false) printf("Sound:");
-   printf("\tIRQ=%i DMA=%i Rate=%i\n",SC.IrqLine,SC.DmaChannel,SC.SampleRate);
-   }
- printf("\tDriver=%s\n",SC.DriverName);
- printf("\tInit=");
- if (dInit(&SC))                      /* initialize the card */
-  {
-   printf("Sound Card Init failure\n");
-   MusicError=3;
-   return;
-   }
- atexit((void(*)(void))dDone);
- printf("Success\n");
- MusicPresent=true;
- FXLump=CA_GetNamedNum("SOUNDEFFECTS")+1;
- if (FXLump==-1)
-  MS_Error("InitSound: SOUNDEFFECTS lump not found in BLO file.");
- if (SC.ID!=ID_GUS)
-  CacheSize=NUMTRACKS*2+4;
- else
-  CacheSize=NUMTRACKS;
- memset(Cache,0,sizeof(Cache));
- for(i=0;i<NUMTRACKS;i++)
-  CacheIndex[i]=-1;
- for(i=0;i<CacheSize;i++)
-  Cache[i].sfx=-1;
- s=63<<FRACBITS;
- sfrac=FIXEDDIV(s,MAXSOUNDDIST<<FRACBITS);
- for(i=0;i<MAXSOUNDDIST;i++,s-=sfrac)  /* compute volume table */
-  DVolume[i]=s>>FRACBITS;
- SetVolumes(SC.musicvol,SC.sfxvol);
- }
+	lighting=1;
+	changelight=SC.ambientlight;
+	playerturnspeed=SC.turnspeed;
+	turnunit=SC.turnaccel;
+
+	effecttracks=SC.effecttracks;
+
+	if (SC.ID==ID_NONE)
+	{
+		MusicError=2;
+		return;
+	}                                  /* report info */
+	else
+	{
+		if (noconfig==false)
+			printf("Sound:");
+		printf("\tIRQ=%i DMA=%i Rate=%i\n",SC.IrqLine,SC.DmaChannel,SC.SampleRate);
+	}
+	printf("\tDriver=%s\n",SC.DriverName);
+	printf("\tInit=");
+	if (dInit(&SC))                      /* initialize the card */
+	{
+		printf("Sound Card Init failure\n");
+		MusicError=3;
+		return;
+	}
+	atexit((void(*)(void))dDone);
+	printf("Success\n");
+	MusicPresent=true;
+	FXLump=CA_GetNamedNum("SOUNDEFFECTS")+1;
+	if (FXLump==-1)
+		MS_Error("InitSound: SOUNDEFFECTS lump not found in BLO file.");
+
+	if (SC.ID!=ID_GUS)
+		CacheSize=NUMTRACKS*2+4;
+	else
+		CacheSize=NUMTRACKS;
+
+	memset(Cache,0,sizeof(Cache));
+
+	for(i=0;i<NUMTRACKS;i++)
+		CacheIndex[i]=-1;
+
+	for(i=0;i<CacheSize;i++)
+		Cache[i].sfx=-1;
+
+	s=63<<FRACBITS;
+	sfrac=FIXEDDIV(s,MAXSOUNDDIST<<FRACBITS);
+
+	for(i=0;i<MAXSOUNDDIST;i++,s-=sfrac)  /* compute volume table */
+		DVolume[i]=s>>FRACBITS;
+
+	SetVolumes(SC.musicvol,SC.sfxvol);
+}
 
 
 Sample *GetCache(int n,int chan)

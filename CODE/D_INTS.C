@@ -113,25 +113,26 @@ byte SpecialNames[] = // ASCII for 0xe0 prefixed codes
 
 int scanbuttons[NUMBUTTONS] =
 {
- SC_UPARROW,       // bt_north
- SC_RIGHTARROW,    // bt_east
- SC_DOWNARROW,     // bt_south
- SC_LEFTARROW,     // bt_west
- SC_CONTROL,       // bt_fire
- SC_ALT,           // bt_straf
- SC_SPACE,         // bt_use
- SC_LSHIFT,        // bt_run
- SC_Z,             // bt_jump
- SC_X,             // bt_useitem
- SC_A,             // bt_asscam
- SC_PGUP,          // bt_lookup
- SC_PGDN,          // bt_lookdown
- SC_HOME,          // bt_centerview
- SC_COMMA,         // bt_slideleft
- SC_PERIOD,        // bt_slideright
- SC_INSERT,        // bt_invleft
- SC_DELETE,        // bt_invright
- };
+	SC_W,       // bt_north // 0
+	SC_RIGHTARROW,    // bt_east
+	SC_S,     // bt_south
+	SC_LEFTARROW,     // bt_west
+	SC_CONTROL,       // bt_fire
+	SC_ALT,           // bt_straf
+	SC_E,         // bt_use
+	SC_LSHIFT,        // bt_run
+	SC_SPACE,             // bt_jump
+	SC_X,             // bt_useitem
+	SC_Q,             // bt_asscam // 10
+	SC_PGUP,          // bt_lookup
+	SC_PGDN,          // bt_lookdown
+	SC_HOME,          // bt_centerview
+	SC_A,         // bt_slideleft
+	SC_D,        // bt_slideright
+	SC_INSERT,        // bt_invleft
+	SC_DELETE,        // bt_invright
+	SC_F,			// bt_motionsensor // 18
+};
 
 
 /**** FUNCTIONS ****/

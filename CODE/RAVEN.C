@@ -1506,667 +1506,748 @@ boolean TryMove(int angle,fixed_t xcenter, fixed_t ycenter)
 
 boolean ClipMove(int angle,fixed_t xmove, fixed_t ymove)
 {
- fixed_t dx, dy;
- int     angle2;
+	fixed_t dx, dy;
+	int     angle2;
 
- dx=player.x+xmove;
- dy=player.y+ymove;
- if (TryMove(angle,dx,dy) && TryDoor(dx,dy))
-  {
-   if (floorpic[(dy>>FRACTILESHIFT)*MAPCOLS+(dx>>FRACTILESHIFT)]==0) return false;
-   player.x+=xmove;
-   player.y+=ymove;
-   return true;
-   }
-// the move goes into a wall, so try and move along one axis
- if (xmove>0) angle2=EAST;
-  else angle2=WEST;
- if (TryMove(angle2,dx,player.y) && TryDoor(dx,player.y))
-  {
-   if (floorpic[(player.y>>FRACTILESHIFT)*MAPCOLS+(dx>>FRACTILESHIFT)]==0)
-    return false;
-   player.x+=xmove;
-   return true;
-   }
- if (ymove>0) angle2=SOUTH;
-  else angle2=NORTH;
- if (TryMove(angle2,player.x,dy) && TryDoor(player.x,dy))
-  {
-   if (floorpic[(dy>>FRACTILESHIFT)*MAPCOLS+(player.x>>FRACTILESHIFT)]==0)
-    return false;
-   player.y+=ymove;
-   return true;
-   }
- return false;
- }
+	dx=player.x+xmove;
+	dy=player.y+ymove;
 
+	if (TryMove(angle,dx,dy) && TryDoor(dx,dy))
+	{
+		if (floorpic[(dy>>FRACTILESHIFT)*MAPCOLS+(dx>>FRACTILESHIFT)]==0)
+			return false;
+
+		player.x+=xmove;
+		player.y+=ymove;
+		return true;
+	}
+	// the move goes into a wall, so try and move along one axis
+	if (xmove>0)
+		angle2=EAST;
+	else
+		angle2=WEST;
+
+	if (TryMove(angle2,dx,player.y) && TryDoor(dx,player.y))
+	{
+		if (floorpic[(player.y>>FRACTILESHIFT)*MAPCOLS+(dx>>FRACTILESHIFT)]==0)
+			return false;
+
+		player.x+=xmove;
+		return true;
+	}
+
+	if (ymove>0)
+		angle2=SOUTH;
+	else
+		angle2=NORTH;
+
+	if (TryMove(angle2,player.x,dy) && TryDoor(player.x,dy))
+	{
+		if (floorpic[(dy>>FRACTILESHIFT)*MAPCOLS+(player.x>>FRACTILESHIFT)]==0)
+			return false;
+
+		player.y+=ymove;
+		return true;
+	}
+	return false;
+}
 
 boolean Thrust(int angle,fixed_t speed)
 {
- fixed_t xmove, ymove;
- int     result;
+	fixed_t xmove, ymove;
+	int     result;
 
- angle&=ANGLES;
- xmove=FIXEDMUL(speed,costable[angle]);
- ymove=-FIXEDMUL(speed,sintable[angle]);
- result=ClipMove(angle,xmove,ymove);
- player.mapspot=(player.y>>FRACTILESHIFT)*MAPCOLS+(player.x>>FRACTILESHIFT);
- return result;
- }
+	angle&=ANGLES;
+	xmove=FIXEDMUL(speed,costable[angle]);
+	ymove=-FIXEDMUL(speed,sintable[angle]);
+	result=ClipMove(angle,xmove,ymove);
+	player.mapspot=(player.y>>FRACTILESHIFT)*MAPCOLS+(player.x>>FRACTILESHIFT);
 
+	return result;
+}
 
 void ControlMovement (void)
 {
- fixed_t    modifiedSpeed;
- int        modifiedTurn, modifiedMoveUnit, modifiedturnunit, n;
- fixed_t    floorz, fz, xl, yl, xh, yh, maxz;
- int        maxx, maxy, mapspot;
+	fixed_t    modifiedSpeed;
+	int        modifiedTurn, modifiedMoveUnit, modifiedturnunit, n;
+	fixed_t    floorz, fz, xl, yl, xh, yh, maxz;
+	int        maxx, maxy, mapspot;
 
- if (Warping)
-  {
-   floorz=RF_GetFloorZ(player.x,player.y)+player.height;
-   if (player.z>floorz)
-    {
-     fallrate+=MOVEUNIT;
-     player.z-=fallrate;
-     if (player.z<floorz) player.z=floorz;
-     }
-   else if (player.z<floorz)
-    {
-     player.z=floorz;
-     fallrate=0;
-     }
-   return;
-   }
+	if (Warping)
+	{
+		floorz=RF_GetFloorZ(player.x,player.y)+player.height;
 
-//#ifndef DEMO
-// if (keyboard[SC_G] && timecount>keyboardDelay && !netmsgstatus)
-//  {
-//   SaveTheScreen=true;
-//   keyboardDelay=timecount+KBDELAY;
-//   }
-//#endif
+		if (player.z>floorz)
+		{
+			fallrate+=MOVEUNIT;
+			player.z-=fallrate;
 
- if (keyboard[SC_ESCAPE] && timecount>keyboardDelay && !netmsgstatus)
-  activatemenu=true;
+			if (player.z<floorz)
+				player.z=floorz;
+		}
+		else if (player.z<floorz)
+		{
+			player.z=floorz;
+			fallrate=0;
+		}
 
- if (keyboard[SC_F5] && keyboard[SC_LSHIFT] && timecount>keyboardDelay)
-  {
-   adjustvrangle=-SC.vrangle+DEFAULTVRANGLE;
-   adjustvrdist=-1;
-   keyboardDelay=timecount+KBDELAY;
-   }
- if (keyboard[SC_F4] && keyboard[SC_LSHIFT] && timecount>keyboardDelay)
-  {
-   adjustvrdist=72090;
-   keyboardDelay=timecount+KBDELAY;
-   }
- if (keyboard[SC_F3] && keyboard[SC_LSHIFT] && timecount>keyboardDelay)
-  {
-   adjustvrdist=59578;
-   keyboardDelay=timecount+KBDELAY;
-   }
- if (keyboard[SC_F2] && keyboard[SC_LSHIFT] && timecount>keyboardDelay)
-  {
-   adjustvrangle=1;
-   keyboardDelay=timecount+KBDELAY;
-   }
- if (keyboard[SC_F1] && keyboard[SC_LSHIFT] && timecount>keyboardDelay)
-  {
-   adjustvrangle=-1;
-   keyboardDelay=timecount+KBDELAY;
-   }
+		return;
+ 	}
 
- if (keyboard[SC_F1] && timecount>keyboardDelay)
-  {
-   activatehelp=true;
-   keyboardDelay=timecount+KBDELAY;
-   }
+	if (keyboard[SC_ESCAPE] && timecount>keyboardDelay && !netmsgstatus)
+		activatemenu=true;
 
- if ((keyboard[SC_F4] || (keyboard[SC_ALT] && keyboard[SC_Q]))
-  && timecount>keyboardDelay) QuickExit=true;
+	/* SimulEyes VR keys */
+	if (keyboard[SC_F5] && keyboard[SC_LSHIFT] && timecount>keyboardDelay)
+	{
+		adjustvrangle=-SC.vrangle+DEFAULTVRANGLE;
+		adjustvrdist=-1;
+		keyboardDelay=timecount+KBDELAY;
+	}
+	if (keyboard[SC_F4] && keyboard[SC_LSHIFT] && timecount>keyboardDelay)
+	{
+		adjustvrdist=72090;
+		keyboardDelay=timecount+KBDELAY;
+	}
+	if (keyboard[SC_F3] && keyboard[SC_LSHIFT] && timecount>keyboardDelay)
+	{
+		adjustvrdist=59578;
+		keyboardDelay=timecount+KBDELAY;
+	}
+	if (keyboard[SC_F2] && keyboard[SC_LSHIFT] && timecount>keyboardDelay)
+	{
+		adjustvrangle=1;
+		keyboardDelay=timecount+KBDELAY;
+	}
+	if (keyboard[SC_F1] && keyboard[SC_LSHIFT] && timecount>keyboardDelay)
+	{
+		adjustvrangle=-1;
+		keyboardDelay=timecount+KBDELAY;
+	}
 
- if (keyboard[SC_F5] && timecount>keyboardDelay && !netmode)
-  activatebrief=true;
+	if (keyboard[SC_F1] && timecount>keyboardDelay)
+	{
+		activatehelp=true;
+		keyboardDelay=timecount+KBDELAY;
+	}
 
- if (keyboard[SC_P] && timecount>keyboardDelay && !netmsgstatus)
-  paused=true;
+	if ((keyboard[SC_F4] || (keyboard[SC_ALT] && keyboard[SC_Q])) && timecount>keyboardDelay)
+		QuickExit=true;
 
-  /* change screen size */
- if (keyboard[SC_F9] && !resizeScreen && timecount>keyboardDelay)
-  {
-   resizeScreen=1;
-   biggerScreen=1;
-   keyboardDelay=timecount+KBDELAY;
-   if (SC.screensize<9) SC.screensize++;
-   return;
-   }
- if (keyboard[SC_F10] && !resizeScreen && timecount>keyboardDelay)
-  {
-   resizeScreen=1;
-   biggerScreen=0;
-   keyboardDelay=timecount+KBDELAY;
-   if (SC.screensize) SC.screensize--;
-   return;
-   }
+	if (keyboard[SC_F5] && timecount>keyboardDelay && !netmode)
+		activatebrief=true;
 
- if (keyboard[SC_MINUS] && timecount>keyboardDelay && !netmsgstatus)
-  {
-   switch (MapZoom)
-    {
-     case 8:
-      MapZoom=4;
-      break;
-     case 16:
-      MapZoom=8;
-      break;
-     }
-   keyboardDelay=timecount+KBDELAY;
-   }
- if (keyboard[SC_PLUS] && timecount>keyboardDelay && !netmsgstatus)
-  {
-   switch (MapZoom)
-    {
-     case 4:
-      MapZoom=8;
-      break;
-     case 8:
-      MapZoom=16;
-      break;
-     }
-   keyboardDelay=timecount+KBDELAY;
+	if (keyboard[SC_P] && timecount>keyboardDelay && !netmsgstatus)
+		paused=true;
+
+	/* change screen size */
+	if (keyboard[SC_F9] && !resizeScreen && timecount>keyboardDelay)
+	{
+		resizeScreen=1;
+		biggerScreen=1;
+		keyboardDelay=timecount+KBDELAY;
+
+		if (SC.screensize<9)
+			SC.screensize++;
+
+		return;
+	}
+	if (keyboard[SC_F10] && !resizeScreen && timecount>keyboardDelay)
+	{
+		resizeScreen=1;
+		biggerScreen=0;
+		keyboardDelay=timecount+KBDELAY;
+		
+		if (SC.screensize)
+			SC.screensize--;
+
+		return;
    }
 
- if (in_button[bt_lookup] && !netmsgstatus) scrollview-=SCROLLRATE;
- if (in_button[bt_lookdown] && !netmsgstatus) scrollview+=SCROLLRATE;
- if (in_button[bt_centerview] && !netmsgstatus) scrollview=255;
+	/* Auto-Map zooming */
+	if (keyboard[SC_MINUS] && timecount>keyboardDelay && !netmsgstatus)
+	{
+		switch (MapZoom)
+		{
+		case 8:
+			MapZoom=4;
+			break;
+		case 16:
+			MapZoom=8;
+			break;
+		}
 
- if (scrollview==255)
-  {
-   if (player.scrollmin<0)
-    {
-     player.scrollmin+=SCROLLRATE;
-     player.scrollmax+=SCROLLRATE;
-     }
-   else if (player.scrollmin>0)
-    {
-     player.scrollmin-=SCROLLRATE;
-     player.scrollmax-=SCROLLRATE;
-     }
-   else scrollview=0;
-   }
+		keyboardDelay=timecount+KBDELAY;
+	}
+	if (keyboard[SC_PLUS] && timecount>keyboardDelay && !netmsgstatus)
+	{
+		switch (MapZoom)
+		{
+		case 4:
+			MapZoom=8;
+			break;
+		case 8:
+			MapZoom=16;
+			break;
+		}
 
-  /* display mode toggles */
- if (keyboard[SC_M] && timecount>keyboardDelay && !netmsgstatus)
-  {
-   togglemapmode=true;
-   keyboardDelay=timecount+KBDELAY;
-   }
- if (keyboard[SC_H] && timecount>keyboardDelay && !netmsgstatus)
-  {
-   toggleheatmode=true;
-   keyboardDelay=timecount+KBDELAY;
-   }
- if (keyboard[SC_S] && timecount>keyboardDelay && !netmsgstatus)
-  {
-   togglemotionmode=true;
-   keyboardDelay=timecount+KBDELAY;
-   }
- if (in_button[bt_asscam] && timecount>keyboardDelay && !netmsgstatus)
-  {
-   ToggleRearView=true;
-   keyboardDelay=timecount+KBDELAY;
-   }
- if (keyboard[SC_TAB] && timecount>keyboardDelay && !netmsgstatus)
-  {
-   togglegoalitem=true;
-   keyboardDelay=timecount+KBDELAY;
-   }
+		keyboardDelay=timecount+KBDELAY;
+	}
 
+	/* Look up/Look down */
+	if (in_button[bt_lookup] && !netmsgstatus)
+		scrollview-=SCROLLRATE;
+	if (in_button[bt_lookdown] && !netmsgstatus)
+		scrollview+=SCROLLRATE;
+	if (in_button[bt_centerview] && !netmsgstatus)
+		scrollview=255;
 
- if (keyboard[SC_CAPSLOCK] && timecount>keyboardDelay)
-  {
-   toggleautorun=true;
-   keyboardDelay=timecount+KBDELAY;
-   }
- if (keyboard[SC_NUMLOCK] && timecount>keyboardDelay)
-  {
-   toggleautotarget=true;
-   keyboardDelay=timecount+KBDELAY;
-   }
+	if (scrollview==255)
+	{
+		if (player.scrollmin<0)
+		{
+			player.scrollmin+=SCROLLRATE;
+			player.scrollmax+=SCROLLRATE;
+		}
+		else if (player.scrollmin>0)
+		{
+			player.scrollmin-=SCROLLRATE;
+			player.scrollmax-=SCROLLRATE;
+		}
+		else
+			scrollview=0;
+	}
 
-
-  /* secrets */
- if (newascii)
-  {
-   secretbuf[secretindex++]=lastascii;
-   if (secretindex>=19) specialcode=true;
-   if (netmsgstatus==1) // getting message
-    {
-     switch (lastascii)
-      {
-       case 27:
-    netmsgstatus=0;
-    break;
-       case 8:
-    netmsg[netmsgindex]=' ';
-    if (netmsgindex>0)
-      netmsgindex--;
-    netmsg[netmsgindex]='_';
-    break;
-       case 13:
-    netmsgstatus=2; // sending
-    netmsg[netmsgindex]=' ';
-    break;
-       default:
-    netmsg[netmsgindex]=lastascii;
-    if (netmsgindex<29)
-     netmsgindex++;
-    netmsg[netmsgindex]='_';
-    break;
-       }
-     }
-   newascii=false;
-   secretdelay=timecount+KBDELAY*5;
-   }
- if (timecount>secretdelay)
-  {
-   specialcode=true;
-   secretdelay=timecount+KBDELAY*5;
-   }
-
- if (keyboard[SC_F6] && netmode && netmsgstatus==0 && timecount>keyboardDelay)
-  {
-   memset(netmsg,0,sizeof(netmsg));
-   netmsgstatus=1;
-   netmsgindex=0;
-   netmsg[0]='_';
-   keyboardDelay=timecount+KBDELAY;
-   }
-
- if (keyboard[SC_F7])
-  newsong=true;
-
- if (in_button[bt_invright] && timecount>keyboardDelay)
-  {
-   goiright=true;
-   keyboardDelay=timecount+KBDELAY;
-   inventorytime=timecount+(3*70);
-   }
- if (in_button[bt_invleft]  && timecount>keyboardDelay)
-  {
-   goileft=true;
-   keyboardDelay=timecount+KBDELAY;
-   inventorytime=timecount+(3*70);
-   }
-
-  /* he's dead jim! */
- if (player.angst==0)
-  {
-
-   if (floorpic[player.mapspot]>=57 && floorpic[player.mapspot]<=59)
-    {
-     if (player.z>RF_GetFloorZ(player.x,player.y)+(40<<FRACBITS))
-      player.z-=FRACUNIT;
-     else if (player.z<RF_GetFloorZ(player.x,player.y)+(40<<FRACBITS))
-      player.z=RF_GetFloorZ(player.x,player.y)+(40<<FRACBITS);
-     }
-   else
-    {
-     if (player.z>RF_GetFloorZ(player.x,player.y)+(12<<FRACBITS))
-      player.z-=FRACUNIT;
-     else if (player.z<RF_GetFloorZ(player.x,player.y)+(12<<FRACBITS))
-      player.z=RF_GetFloorZ(player.x,player.y)+(12<<FRACBITS);
-     }
-   if (keyboard[SC_SPACE]) deadrestart=true;
-   return;
-   }
-
- if (in_button[bt_useitem] && timecount>keyboardDelay)
-  {
-   useitem=true;
-   keyboardDelay=timecount+KBDELAY;
-   inventorytime=timecount+(3*70);
-   }
-
-  /* change weapon */
- if (keyboard[SC_1] && !changingweapons && player.currentweapon!=0 && !netmsgstatus)
-  {
-   changingweapons=true;
-   weaponlowering=true;
-   newweapon=0;
-   }
- else if (keyboard[SC_2] && !changingweapons && player.currentweapon!=1 && player.weapons[1]!=-1 && !netmsgstatus)
-  {
-   changingweapons=true;
-   weaponlowering=true;
-   newweapon=1;
-   }
- else if (keyboard[SC_3] && !changingweapons && player.currentweapon!=2 && player.weapons[2]!=-1 && !netmsgstatus)
-  {
-   changingweapons=true;
-   weaponlowering=true;
-   newweapon=2;
-   }
- else if (keyboard[SC_4] && !changingweapons && player.currentweapon!=3 && player.weapons[3]!=-1 && !netmsgstatus)
-  {
-   changingweapons=true;
-   weaponlowering=true;
-   newweapon=3;
-   }
- else if (keyboard[SC_5] && !changingweapons && player.currentweapon!=4 && player.weapons[4]!=-1 && !netmsgstatus)
-  {
-   changingweapons=true;
-   weaponlowering=true;
-   newweapon=4;
-   }
-
- if (in_button[bt_jump] && timecount>keyboardDelay && fallrate==0 && !netmsgstatus)
-  {
-   fallrate-=FALLUNIT*9+player.jumpmod;
-   keyboardDelay=timecount+KBDELAY;
-   }
-
-  /* check run/slow keys */
- if (in_button[bt_run] || autorun)
-  {
-   modifiedSpeed=(PLAYERMOVESPEED)*6 + player.runmod;
-   modifiedTurn=playerturnspeed*2.5;
-   modifiedMoveUnit=MOVEUNIT*2;
-   modifiedturnunit=turnunit;
-   }
- else
-  {
-   modifiedSpeed=(PLAYERMOVESPEED)*3.5 + player.walkmod;
-   modifiedTurn=playerturnspeed;
-   modifiedMoveUnit=MOVEUNIT;
-   modifiedturnunit=turnunit*2;
-   }
-
- floorz=RF_GetFloorZ(player.x,player.y)+player.height;
- if (floorpic[player.mapspot]>=57 && floorpic[player.mapspot]<=59)
-  {
-   if (player.z==floorz)
-    modifiedSpeed>>=1;
-   }
-
-  /* check strafe */
- if ((in_button[bt_straf] || in_button[bt_slideleft] || in_button[bt_slideright]) && !netmsgstatus)
-  {
-   if (in_button[bt_west] || in_button[bt_slideleft])
-    {
-     strafrate-=modifiedMoveUnit;
-     if (strafrate<-modifiedSpeed) strafrate+=modifiedMoveUnit;
-     }
-   if (in_button[bt_east] || in_button[bt_slideright])
-    {
-     strafrate+=modifiedMoveUnit;
-     if (strafrate>modifiedSpeed) strafrate-=modifiedMoveUnit;
-     }
-   else if (!in_button[bt_west] && !in_button[bt_slideleft])
-    {
-     if (strafrate<0) strafrate+=MOVEUNIT;
-     else if (strafrate>0) strafrate-=MOVEUNIT;
-     }
-   }
-
- if (strafrate<0)
-  {
-   if (!Thrust(player.angle+NORTH,-strafrate))
-    {
-     moverate=0;
-     strafrate=0;
-     }
-   }
- else if (strafrate>0)
-  {
-   if (!Thrust(player.angle+SOUTH,strafrate))
-    {
-     moverate=0;
-     strafrate=0;
-     }
-   }
-
-// else
-  {
-   if (strafrate<0) strafrate+=MOVEUNIT;
-    else if (strafrate>0) strafrate-=MOVEUNIT;
-
-   /* not strafing */
-   if (in_button[bt_east])
-    {
-     turnrate-=modifiedturnunit;
-     if (turnrate<-modifiedTurn)
-      turnrate=-modifiedTurn;
-     player.angle+=turnrate;
-     }
-   else if (in_button[bt_west])
-    {
-     turnrate+=modifiedturnunit;
-     if (turnrate>modifiedTurn)
-      turnrate=modifiedTurn;
-     player.angle+=turnrate;
-     }
-   else
-    {
-     if (turnrate<0)
-      {
-       turnrate+=modifiedturnunit;
-       if (turnrate>0)
-    turnrate=0;
-       }
-     else if (turnrate>0)
-      {
-       turnrate-=modifiedturnunit;
-       if (turnrate<0)
-    turnrate=0;
-       }
-     player.angle+=turnrate;
-     }
-   player.angle&=ANGLES;
-   }
-
-  /* forward/backwards move */
- if (in_button[bt_north]) moveforward=1;
-  else if (in_button[bt_south]) moveforward=-1;
-  else moveforward=0;
-
-  /* compute move vectors */
- if (moveforward==1)
-  {
-   if (moverate<modifiedSpeed) moverate+=modifiedMoveUnit;
-   if (moverate>modifiedSpeed) moverate-=modifiedMoveUnit;
-   }
- else if (moveforward==-1)
-  {
-   if (moverate>-modifiedSpeed) moverate-=modifiedMoveUnit;
-   if (moverate<-modifiedSpeed) moverate+=modifiedMoveUnit;
-   }
- else if (moverate!=0)
-  {
-   if (moverate<0) moverate+=MOVEUNIT;
-    else moverate-=MOVEUNIT;
-   }
-
-  /* move along move vector & compute head bobbing */
- if (moverate<0)
-  {
-   if (headbob==MAXBOBS-1) headbob=0;
-    else ++headbob;
-   if (wbobcount==4)
-    {
-     wbobcount=0;
-     if (weapbob==MAXBOBS-1) weapbob=0;
-      else ++weapbob;
-     }
-   else ++wbobcount;
-   if (!Thrust(player.angle+WEST,-moverate)) moverate=0;
-   }
- else if (moverate>0)
-  {
-   if (headbob==MAXBOBS-1) headbob=0;
-    else ++headbob;
-   if (wbobcount==4)
-    {
-     wbobcount=0;
-     if (weapbob==MAXBOBS-1) weapbob=0;
-      else ++weapbob;
-     }
-   else ++wbobcount;
-   if (!Thrust(player.angle,moverate)) moverate=0;
-   }
- else if (timecount&8)
-  {
-   if (weapmove[weapbob]!=0)
-    {
-     if (abs(weapmove[weapbob-1])<abs(weapmove[weapbob])) --weapbob;
-     else
-      {
-       ++weapbob;
-       if (weapbob==MAXBOBS) weapbob=0;
-       }
-     }
-   if (headmove[headbob]!=0)
-    {
-     if (abs(headmove[headbob-1])<abs(headmove[headbob])) --headbob;
-     else
-      {
-       ++headbob;
-       if (headbob==MAXBOBS) headbob=0;
-       }
-     }
-   }
-
-  /* try to open a door in front of player */
- if (in_button[bt_use] && timecount>keyboardDelay && !netmsgstatus)
-  {
-   checktrigger=true;
-   keyboardDelay=timecount+KBDELAY*2;
-   }
-
-  /* fire a weapon */
- if (in_button[bt_fire] && weapons[player.weapons[player.currentweapon]].charge==100 && !changingweapons)
-  {
-   n=player.weapons[player.currentweapon];
-   if (n==18 || n==4)
-    {
-     if (player.ammo[weapons[n].ammotype]>=weapons[n].ammorate && weapmode==0) weapmode=1;
-     }
-   else RF_SetActionHook(fireweapon);
-   }
-
- /* compute falling or stepping up higher */
- xl=(player.x-(FRACUNIT*8))>>FRACTILESHIFT;
- xh=(player.x+(FRACUNIT*8))>>FRACTILESHIFT;
- yl=(player.y-(FRACUNIT*8))>>FRACTILESHIFT;
- yh=(player.y+(FRACUNIT*8))>>FRACTILESHIFT;
- floorz=player.z-player.height;
- maxz=0;
- for(;xl<=xh;xl++)
-  for(;yl<=yh;yl++)
-   {
-    fz=RF_GetFloorZ((xl*64+32)<<FRACBITS,(yl*64+32)<<FRACBITS);
-    if (fz>maxz && fz<floorz+(20<<FRACBITS))
-     {
-      maxz=fz;
-      maxx=xl;
-      maxy=yl;
-      }
-    }
- if (maxz==0)
-  {
-   maxz=RF_GetFloorZ(player.x,player.y);
-   maxx=player.x>>FRACTILESHIFT;
-   maxy=player.y>>FRACTILESHIFT;
-   }
- floorz=maxz + player.height;
-
- if (abs(player.z-floorz)<=10<<FRACBITS)
-  {
-   mapspot=maxy*MAPCOLS + maxx;
-   if (floorflags[mapspot]&F_RIGHT)
-    Thrust(EAST,FRACUNIT*4);
-   if (floorflags[mapspot]&F_LEFT)
-    Thrust(WEST,FRACUNIT*4);
-   if (floorflags[mapspot]&F_UP)
-    Thrust(NORTH,FRACUNIT*4);
-   if (floorflags[mapspot]&F_DOWN)
-    Thrust(SOUTH,FRACUNIT*4);
-   }
-
-// floorz=RF_GetFloorZ(player.x,player.y)+player.height;
-
- player.z-=fallrate;
- if (player.z>floorz) fallrate+=FALLUNIT;
- else if (player.z<floorz)
-  {
-   if (fallrate>=12*FRACUNIT) falldamage=(fallrate>>FRACBITS)/7;
-   player.z+=FRACUNIT<<2;
-   if (player.z>floorz) player.z=floorz;
-   fallrate=0;
-   }
- floorz=RF_GetCeilingZ(player.x,player.y);
- if (player.z+(10<<FRACBITS)>floorz)
-  {
-   player.z=floorz-(10<<FRACBITS);
-   fallrate=FALLUNIT;
-   }
- }
+	/* display mode toggles */
+	if (keyboard[SC_M] && timecount>keyboardDelay && !netmsgstatus)
+	{
+		togglemapmode=true;
+		keyboardDelay=timecount+KBDELAY;
+	}
+	if (keyboard[SC_H] && timecount>keyboardDelay && !netmsgstatus)
+	{
+		toggleheatmode=true;
+		keyboardDelay=timecount+KBDELAY;
+	}
+	if (in_button[bt_motionsensor] && timecount>keyboardDelay && !netmsgstatus)
+	{
+		togglemotionmode=true;
+		keyboardDelay=timecount+KBDELAY;
+	}
+	if (in_button[bt_asscam] && timecount>keyboardDelay && !netmsgstatus)
+	{
+		ToggleRearView=true;
+		keyboardDelay=timecount+KBDELAY;
+	}
+	if (keyboard[SC_TAB] && timecount>keyboardDelay && !netmsgstatus)
+	{
+		togglegoalitem=true;
+		keyboardDelay=timecount+KBDELAY;
+	}
 
 
-void PlayerCommand(void)
+	if (keyboard[SC_CAPSLOCK] && timecount>keyboardDelay)
+	{
+		toggleautorun=true;
+		keyboardDelay=timecount+KBDELAY;
+	}
+	if (keyboard[SC_NUMLOCK] && timecount>keyboardDelay)
+	{
+		toggleautotarget=true;
+		keyboardDelay=timecount+KBDELAY;
+	}
+
+
+	/* secrets */
+	if (newascii)
+	{
+		secretbuf[secretindex++]=lastascii;
+
+		if (secretindex>=19)
+			specialcode=true;
+
+		if (netmsgstatus==1) // getting message
+		{
+			switch (lastascii)
+			{
+			case 27:
+				netmsgstatus=0;
+				break;
+			case 8:
+				netmsg[netmsgindex]=' ';
+
+				if (netmsgindex>0)
+					netmsgindex--;
+
+				netmsg[netmsgindex]='_';
+				break;
+			case 13:
+				netmsgstatus=2; // sending
+				netmsg[netmsgindex]=' ';
+				break;
+			default:
+				netmsg[netmsgindex]=lastascii;
+
+				if (netmsgindex<29)
+					netmsgindex++;
+
+				netmsg[netmsgindex]='_';
+				break;
+			}
+		}
+
+		newascii=false;
+		secretdelay=timecount+KBDELAY*5;
+	}
+
+	if (timecount>secretdelay)
+	{
+		specialcode=true;
+		secretdelay=timecount+KBDELAY*5;
+	}
+
+	if (keyboard[SC_F6] && netmode && netmsgstatus==0 && timecount>keyboardDelay)
+	{
+		memset(netmsg,0,sizeof(netmsg));
+		netmsgstatus=1;
+		netmsgindex=0;
+		netmsg[0]='_';
+		keyboardDelay=timecount+KBDELAY;
+	}
+
+	if (keyboard[SC_F7])
+		newsong=true;
+
+	/* Inventory selection */
+	if (in_button[bt_invright] && timecount>keyboardDelay)
+	{
+		goiright=true;
+		keyboardDelay=timecount+KBDELAY;
+		inventorytime=timecount+(3*70);
+	}
+	if (in_button[bt_invleft]  && timecount>keyboardDelay)
+	{
+		goileft=true;
+		keyboardDelay=timecount+KBDELAY;
+		inventorytime=timecount+(3*70);
+	}
+
+	/* he's dead jim! */
+	if (player.angst==0)
+	{
+		if (floorpic[player.mapspot]>=57 && floorpic[player.mapspot]<=59)
+		{
+			if (player.z>RF_GetFloorZ(player.x,player.y)+(40<<FRACBITS))
+				player.z-=FRACUNIT;
+			else if (player.z<RF_GetFloorZ(player.x,player.y)+(40<<FRACBITS))
+				player.z=RF_GetFloorZ(player.x,player.y)+(40<<FRACBITS);
+		}
+		else
+		{
+			if (player.z>RF_GetFloorZ(player.x,player.y)+(12<<FRACBITS))
+				player.z-=FRACUNIT;
+			else if (player.z<RF_GetFloorZ(player.x,player.y)+(12<<FRACBITS))
+				player.z=RF_GetFloorZ(player.x,player.y)+(12<<FRACBITS);
+		}
+
+		if (keyboard[SC_SPACE])
+			deadrestart=true;
+
+		return;
+	}
+
+	if (in_button[bt_useitem] && timecount>keyboardDelay)
+	{
+		useitem=true;
+		keyboardDelay=timecount+KBDELAY;
+		inventorytime=timecount+(3*70);
+	}
+
+	/* change weapon */
+	if (keyboard[SC_1] && !changingweapons && player.currentweapon!=0 && !netmsgstatus)
+	{
+		changingweapons=true;
+		weaponlowering=true;
+		newweapon=0;
+	}
+	else if (keyboard[SC_2] && !changingweapons && player.currentweapon!=1 && player.weapons[1]!=-1 && !netmsgstatus)
+	{
+		changingweapons=true;
+		weaponlowering=true;
+		newweapon=1;
+	}
+	else if (keyboard[SC_3] && !changingweapons && player.currentweapon!=2 && player.weapons[2]!=-1 && !netmsgstatus)
+	{
+		changingweapons=true;
+		weaponlowering=true;
+		newweapon=2;
+	}
+	else if (keyboard[SC_4] && !changingweapons && player.currentweapon!=3 && player.weapons[3]!=-1 && !netmsgstatus)
+	{
+		changingweapons=true;
+		weaponlowering=true;
+		newweapon=3;
+	}
+	else if (keyboard[SC_5] && !changingweapons && player.currentweapon!=4 && player.weapons[4]!=-1 && !netmsgstatus)
+	{
+		changingweapons=true;
+		weaponlowering=true;
+		newweapon=4;
+	}
+
+	if (in_button[bt_jump] && timecount>keyboardDelay && fallrate==0 && !netmsgstatus)
+	{
+		fallrate-=FALLUNIT*9+player.jumpmod;
+		keyboardDelay=timecount+KBDELAY;
+	}
+
+	/* check run/slow keys */
+	if (in_button[bt_run] || autorun)
+	{
+		modifiedSpeed=(PLAYERMOVESPEED)*6 + player.runmod;
+		modifiedTurn=playerturnspeed*2.5;
+		modifiedMoveUnit=MOVEUNIT*2;
+		modifiedturnunit=turnunit;
+	}
+	else
+	{
+		modifiedSpeed=(PLAYERMOVESPEED)*3.5 + player.walkmod;
+		modifiedTurn=playerturnspeed;
+		modifiedMoveUnit=MOVEUNIT;
+		modifiedturnunit=turnunit*2;
+	}
+
+	floorz=RF_GetFloorZ(player.x,player.y)+player.height;
+	if (floorpic[player.mapspot]>=57 && floorpic[player.mapspot]<=59)
+	{
+		if (player.z==floorz)
+			modifiedSpeed>>=1;
+	}
+
+	/* check strafe */
+	if ((in_button[bt_straf] || in_button[bt_slideleft] || in_button[bt_slideright]) && !netmsgstatus)
+	{
+		if (in_button[bt_west] || in_button[bt_slideleft])
+		{
+			strafrate-=modifiedMoveUnit;
+
+			if (strafrate<-modifiedSpeed)
+				strafrate+=modifiedMoveUnit;
+		}
+		if (in_button[bt_east] || in_button[bt_slideright])
+		{
+			strafrate+=modifiedMoveUnit;
+
+			if (strafrate>modifiedSpeed)
+				strafrate-=modifiedMoveUnit;
+		}
+		else if (!in_button[bt_west] && !in_button[bt_slideleft])
+		{
+			if (strafrate<0)
+				strafrate+=MOVEUNIT;
+			else if (strafrate>0)
+				strafrate-=MOVEUNIT;
+		}
+	}
+
+	if (strafrate<0)
+	{
+		if (!Thrust(player.angle+NORTH,-strafrate))
+ 		{
+			moverate=0;
+			strafrate=0;
+		}
+	}
+	else if (strafrate>0)
+	{
+		if (!Thrust(player.angle+SOUTH,strafrate))
+		{
+			moverate=0;
+			strafrate=0;
+		}
+	}
+
+	// else
+	{
+		if (strafrate<0)
+			strafrate+=MOVEUNIT;
+		else if (strafrate>0)
+			strafrate-=MOVEUNIT;
+
+		/* not strafing */
+		if (in_button[bt_east])
+		{
+			turnrate-=modifiedturnunit;
+
+			if (turnrate<-modifiedTurn)
+				turnrate=-modifiedTurn;
+			player.angle+=turnrate;
+		}
+		else if (in_button[bt_west])
+		{
+			turnrate+=modifiedturnunit;
+
+			if (turnrate>modifiedTurn)
+				turnrate=modifiedTurn;
+
+			player.angle+=turnrate;
+		}
+		else
+		{
+			if (turnrate<0)
+			{
+				turnrate+=modifiedturnunit;
+
+				if (turnrate>0)
+					turnrate=0;
+			}
+			else if (turnrate>0)
+			{
+				turnrate-=modifiedturnunit;
+
+				if (turnrate<0)
+					turnrate=0;
+			}
+
+			player.angle+=turnrate;
+		}
+
+		player.angle&=ANGLES;
+	}
+
+	/* forward/backwards move */
+	if (in_button[bt_north])
+		moveforward=1;
+	else if (in_button[bt_south])
+		moveforward=-1;
+	else
+		moveforward=0;
+
+	/* compute move vectors */
+	if (moveforward==1)
+	{
+		if (moverate<modifiedSpeed)
+			moverate+=modifiedMoveUnit;
+		if (moverate>modifiedSpeed)
+			moverate-=modifiedMoveUnit;
+	}
+	else if (moveforward==-1)
+	{
+		if (moverate>-modifiedSpeed)
+			moverate-=modifiedMoveUnit;
+		if (moverate<-modifiedSpeed)
+			moverate+=modifiedMoveUnit;
+	}
+	else if (moverate!=0)
+	{
+		if (moverate<0)
+			moverate+=MOVEUNIT;
+		else
+			moverate-=MOVEUNIT;
+	}
+
+	/* move along move vector & compute head bobbing */
+	if (moverate<0)
+	{
+		if (headbob==MAXBOBS-1)
+			headbob=0;
+		else
+			++headbob;
+
+		if (wbobcount==4)
+		{
+			wbobcount=0;
+
+			if (weapbob==MAXBOBS-1)
+				weapbob=0;
+			else
+				++weapbob;
+		}
+		else
+			++wbobcount;
+
+		if (!Thrust(player.angle+WEST,-moverate))
+			moverate=0;
+	}
+	else if (moverate>0)
+	{
+		if (headbob==MAXBOBS-1)
+			headbob=0;
+		else
+			++headbob;
+
+		if (wbobcount==4)
+		{
+			wbobcount=0;
+
+			if (weapbob==MAXBOBS-1)
+				weapbob=0;
+			else
+				++weapbob;
+		}
+		else
+			++wbobcount;
+
+		if (!Thrust(player.angle,moverate))
+			moverate=0;
+	}
+	else if (timecount&8)
+	{
+		if (weapmove[weapbob]!=0)
+		{
+			if (abs(weapmove[weapbob-1])<abs(weapmove[weapbob]))
+				--weapbob;
+			else
+			{
+				++weapbob;
+
+				if (weapbob==MAXBOBS)
+					weapbob=0;
+			}
+		}
+		if (headmove[headbob]!=0)
+		{
+			if (abs(headmove[headbob-1])<abs(headmove[headbob]))
+				--headbob;
+			else
+			{
+				++headbob;
+
+				if (headbob==MAXBOBS)
+					headbob=0;
+			}
+		}
+	}
+
+	/* try to open a door in front of player */
+	if (in_button[bt_use] && timecount>keyboardDelay && !netmsgstatus)
+	{
+		checktrigger=true;
+		keyboardDelay=timecount+KBDELAY*2;
+	}
+
+	/* fire a weapon */
+	if (in_button[bt_fire] && weapons[player.weapons[player.currentweapon]].charge==100 && !changingweapons)
+	{
+		n=player.weapons[player.currentweapon];
+		if (n==18 || n==4)
+		{
+			if (player.ammo[weapons[n].ammotype]>=weapons[n].ammorate && weapmode==0)
+				weapmode=1;
+		}
+		else
+			RF_SetActionHook(fireweapon);
+	}
+
+	/* compute falling or stepping up higher */
+	xl=(player.x-(FRACUNIT*8))>>FRACTILESHIFT;
+	xh=(player.x+(FRACUNIT*8))>>FRACTILESHIFT;
+	yl=(player.y-(FRACUNIT*8))>>FRACTILESHIFT;
+	yh=(player.y+(FRACUNIT*8))>>FRACTILESHIFT;
+	floorz=player.z-player.height;
+	maxz=0;
+
+	for(;xl<=xh;xl++)
+		for(;yl<=yh;yl++)
+	{
+		fz=RF_GetFloorZ((xl*64+32)<<FRACBITS,(yl*64+32)<<FRACBITS);
+		if (fz>maxz && fz<floorz+(20<<FRACBITS))
+		{
+			maxz=fz;
+			maxx=xl;
+			maxy=yl;
+		}
+	}
+
+	if (maxz==0)
+	{
+		maxz=RF_GetFloorZ(player.x,player.y);
+		maxx=player.x>>FRACTILESHIFT;
+		maxy=player.y>>FRACTILESHIFT;
+	}
+
+	floorz=maxz + player.height;
+
+	if (abs(player.z-floorz)<=10<<FRACBITS)
+	{
+		mapspot=maxy*MAPCOLS + maxx;
+
+		if (floorflags[mapspot]&F_RIGHT)
+			Thrust(EAST,FRACUNIT*4);
+		if (floorflags[mapspot]&F_LEFT)
+			Thrust(WEST,FRACUNIT*4);
+		if (floorflags[mapspot]&F_UP)
+			Thrust(NORTH,FRACUNIT*4);
+		if (floorflags[mapspot]&F_DOWN)
+			Thrust(SOUTH,FRACUNIT*4);
+	}
+
+	player.z-=fallrate;
+
+	if (player.z>floorz)
+		fallrate+=FALLUNIT;
+	else if (player.z<floorz)
+	{
+		if (fallrate>=12*FRACUNIT)
+			falldamage=(fallrate>>FRACBITS)/7;
+
+		player.z+=FRACUNIT<<2;
+
+		if (player.z>floorz)
+			player.z=floorz;
+
+		fallrate=0;
+	}
+
+	floorz=RF_GetCeilingZ(player.x,player.y);
+
+	if (player.z+(10<<FRACBITS)>floorz)
+	{
+		player.z=floorz-(10<<FRACBITS);
+		fallrate=FALLUNIT;
+	}
+}
+
 /* called by an interrupt */
+void PlayerCommand(void)
 {
-// int i;
+	INT_ReadControls();
+	ControlMovement();
+}
 
-/* if (playback)
-  {
-   while (demobuffer[recordindex]!=255)
-    keyboard[demobuffer[recordindex++]]^=1;
-   recordindex++;
-   if (recordindex>=RECBUFSIZE || !player.angst) quitgame=true;
-   }
- else if (recording)
-  {
-   for(i=0;i<NUMCODES;i++)
-    if (keyboard[i]!=demokb[i])
-     {
-      demobuffer[recordindex++]=i;
-      demokb[i]=keyboard[i];
-      }
-   demobuffer[recordindex]=255;
-   ++recordindex;
-   if (recordindex>=RECBUFSIZE || !player.angst) quitgame=true;
-   } */
- INT_ReadControls();
- ControlMovement();
- }
 void ControlStub2(void)
 {
- }
-
+}
 
 void newlights(void)
 {
- if (lighting+changelight>4096) lighting=4096;
-  else lighting+=changelight;
- if (lighting<=0) lighting=1;
- RF_SetLights((fixed_t)lighting<<FRACBITS);
- changelight=0;
- }
+	if (lighting+changelight>4096)
+		lighting=4096;
+	else
+		lighting+=changelight;
+
+	if (lighting<=0)
+		lighting=1;
+
+	RF_SetLights((fixed_t)lighting<<FRACBITS);
+	changelight=0;
+}
 
 void ChangeScroll(void)
 {
- if (scrollview==255) return;
- if (player.scrollmin+scrollview<=-MAXSCROLL || player.scrollmin+scrollview>=MAXSCROLL)
-  {
-   scrollview=0;
-   return;
-   }
- player.scrollmin+=scrollview;
- player.scrollmax+=scrollview;
- scrollview=0;
- }
+	if (scrollview==255)
+		return;
+
+	if (player.scrollmin+scrollview<=-MAXSCROLL || player.scrollmin+scrollview>=MAXSCROLL)
+	{
+		scrollview=0;
+		return;
+	}
+
+	player.scrollmin+=scrollview;
+	player.scrollmax+=scrollview;
+	scrollview=0;
+}
 
 int Q_tolower (int c) /* FS: Added */
 {
@@ -2175,202 +2256,213 @@ int Q_tolower (int c) /* FS: Added */
 	return(c);
 }
 
-void Special_Code(char *s)
 /* secrets */
+void Special_Code(char *s)
 {
- scaleobj_t *hsprite_p, *sprite_p;
- int        i;
- int		strLen, x;
+	scaleobj_t *hsprite_p, *sprite_p;
+	int        i;
+	int		inputlength, x;
 
- if (netmode && !MS_CheckParm("ravenger"))
-  {
-   specialcode=false;
-   memset(secretbuf,0,sizeof(secretbuf));
-   secretindex=0;
-   return;
-   }
+	if (netmode && !MS_CheckParm("ravenger"))
+	{
+		specialcode=false;
+		memset(secretbuf,0,sizeof(secretbuf));
+		secretindex=0;
+		return;
+	}
    
    /* FS: make sure cheats are tolower in case of caps lock */
-	strLen = strlen(s);
-	for (x = 0; x < strLen; x++)
+	inputlength = strlen(s);
+	for (x = 0; x < inputlength; x++)
 		s[x] = Q_tolower(s[x]);
 
- if (stricmp(s,"belfast")==0)
-  {
-   for (sprite_p=firstscaleobj.next; sprite_p!=&lastscaleobj;sprite_p=sprite_p->next)
-    if (sprite_p->hitpoints)
-     {
-      mapsprites[(sprite_p->y>>FRACTILESHIFT)*MAPCOLS+(sprite_p->x>>FRACTILESHIFT)]=0;
-      hsprite_p=sprite_p;
-      sprite_p=sprite_p->prev;
-      KillSprite(hsprite_p,S_BULLET3);
-      player.bodycount++;
-      }
-   writemsg("DeathKiss");
-   }
- else if (stricmp(s,"allahmode")==0)
-  {
-   if (godmode)
-    {
-     godmode=false;
-     writemsg("GodMode Off");
-     }
-   else
-    {
-     godmode=true;
-     writemsg("GodMode On");
-     }
-   }
- else if (stricmp(s,"channel7")==0)
-  {
-   writemsg("Rob Lays Eggs");
-   }
- else if (stricmp(s,"lizardman")==0)
-  {
-   writemsg("Jeremy Lays Eggs");
-   }
- else if (stricmp(s,"dominatrix")==0)
-  {
-   writemsg("On your knees worm!");
-   }
- else if (stricmp(s,"cyborg")==0)
-  {
-   writemsg("Psyborgs Rule!");
-   }
- else if (stricmp(s,"mooman")==0)
-  {
-   writemsg("Brady is better than you, and that ain't saying much!");
-   }
- else if (stricmp(s,"raven")==0)
-  {
-   player.angst=player.maxangst;
-   player.shield=player.maxshield;
-   writemsg("Ambrosia");
-   }
- else if (stricmp(s,"omni")==0)
-  {
-   for(i=0;i<MAPCOLS*MAPROWS;i++)
-    if (northwall[i] & 255) player.northmap[i]=WALL_COLOR;
-   for(i=0;i<MAPCOLS*MAPROWS;i++)
-    if (westwall[i] & 255) player.westmap[i]=WALL_COLOR;
-   writemsg("Omniscience");
-   }
- else if (stricmp(s,"kmfdm")==0)
-  {
-   player.ammo[0]=999;
-   player.ammo[1]=999;
-   player.ammo[2]=999;
-   writemsg("Backpack of Holding");
-   oldshots=-1;
-   }
- else if (stricmp(s,"beavis")==0)
-  {
-   player.levelscore=100;
-   player.primaries[0]=pcount[0];
-   player.primaries[1]=pcount[1];
-   for (i=0;i<7;i++)
-    player.secondaries[i]=scount[i];
-   writemsg("Time Warp");
-   }
- else if (stricmp(s,"gulliver")==0)
-  {
-   if (midgetmode)
-    {
-     for (sprite_p=firstscaleobj.next;sprite_p!=&lastscaleobj;sprite_p=sprite_p->next)
-      sprite_p->scale--;
-     midgetmode=false;
-     writemsg("Midget Mode Off");
-     }
-   else
-    {
-     for (sprite_p=firstscaleobj.next;sprite_p!=&lastscaleobj;sprite_p=sprite_p->next)
-      sprite_p->scale++;
-     midgetmode=true;
-     writemsg("Midget Mode On");
-     }
-   }
- else if (stricmp(s,"gimme")==0)
-  {
-   player.inventory[0]=20;
-   player.inventory[1]=20;
-   player.inventory[2]=15;
-   player.inventory[3]=10;
-   player.inventory[4]=10;
-   player.inventory[5]=10;
-   player.inventory[6]=10;
-   player.inventory[7]=10;
-   player.inventory[8]=10;
-#ifndef DEMO
-   player.inventory[9]=10;
-   player.inventory[10]=10;
-   player.inventory[11]=10;
-   player.inventory[12]=10;
-#endif
-   writemsg("Bag of Holding");
-   }
- else if (stricmp(s,"taco")==0)
-  {
-   enemyviewmode^=1;
-   writemsg("Enemy view toggled");
-   }
-#if !defined(DEMO) && !defined(GAME1) && !defined(GAME2) && !defined(GAME3)
- if (s[0]=='g' && s[1]=='o')
-  {
-   if (stricmp(s,"go1")==0) newmap(0,2);
-    else if (stricmp(s,"go2")==0) newmap(1,2);
-    else if (stricmp(s,"go3")==0) newmap(2,2);
-    else if (stricmp(s,"go4")==0) newmap(3,2);
-    else if (stricmp(s,"go5")==0) newmap(4,2);
-    else if (stricmp(s,"go6")==0) newmap(5,2);
-    else if (stricmp(s,"go7")==0) newmap(6,2);
-    else if (stricmp(s,"go8")==0) newmap(7,2);
-    else if (stricmp(s,"go9")==0) newmap(8,2);
-    else if (stricmp(s,"go10")==0) newmap(9,2);
-    else if (stricmp(s,"go11")==0) newmap(10,2);
-    else if (stricmp(s,"go12")==0) newmap(11,2);
-    else if (stricmp(s,"go13")==0) newmap(12,2);
-    else if (stricmp(s,"go14")==0) newmap(13,2);
-    else if (stricmp(s,"go15")==0) newmap(14,2);
-    else if (stricmp(s,"go16")==0) newmap(15,2);
-    else if (stricmp(s,"go17")==0) newmap(16,2);
-    else if (stricmp(s,"go18")==0) newmap(17,2);
-    else if (stricmp(s,"go19")==0) newmap(18,2);
-    else if (stricmp(s,"go20")==0) newmap(19,2);
-    else if (stricmp(s,"go21")==0) newmap(20,2);
-    else if (stricmp(s,"go22")==0) newmap(21,2);
-    else if (stricmp(s,"go23")==0) newmap(22,2);
-    else if (stricmp(s,"go24")==0) newmap(23,2);
-    else if (stricmp(s,"go25")==0) newmap(24,2);
-    else if (stricmp(s,"go26")==0) newmap(25,2);
-    else if (stricmp(s,"go27")==0) newmap(26,2);
-    else if (stricmp(s,"go28")==0) newmap(27,2);
-    else if (stricmp(s,"go29")==0) newmap(28,2);
-    else if (stricmp(s,"go30")==0) newmap(29,2);
-    else if (stricmp(s,"go31")==0) newmap(30,2);
-    else if (stricmp(s,"go32")==0) newmap(31,2);
-   INT_TimerHook(PlayerCommand);
-   }
-#endif
- else if (s[0]=='b' && s[1]=='l')
-  {
-   if (stricmp(s,"blammo1")==0) player.weapons[2]=2;
-    else if (stricmp(s,"blammo2")==0) player.weapons[2]=3;
-    else if (stricmp(s,"blammo3")==0) player.weapons[2]=4;
-    else if (stricmp(s,"blammo4")==0) player.weapons[2]=16;
-    else if (stricmp(s,"blammo5")==0) player.weapons[2]=17;
-    else if (stricmp(s,"blammo6")==0) player.weapons[2]=18;
-   if (player.weapons[2]>=0)
-    {
-     loadweapon(player.weapons[2]);
-     player.currentweapon=2;
-     weapmode=0;
-     }
-   }
- specialcode=false;
- memset(secretbuf,0,sizeof(secretbuf));
- secretindex=0;
- }
+	if (stricmp(s,"belfast")==0)
+	{
+		for (sprite_p=firstscaleobj.next; sprite_p!=&lastscaleobj;sprite_p=sprite_p->next)
+		{
+			if (sprite_p->hitpoints)
+			{
+				mapsprites[(sprite_p->y>>FRACTILESHIFT)*MAPCOLS+(sprite_p->x>>FRACTILESHIFT)]=0;
+				hsprite_p=sprite_p;
+ 				sprite_p=sprite_p->prev;
+ 				KillSprite(hsprite_p,S_BULLET3);
+ 				player.bodycount++;
+ 			}
+ 		}
+ 		writemsg("DeathKiss");
+ 	}
+	else if (stricmp(s,"allahmode")==0)
+	{
+		if (godmode)
+		{
+			godmode=false;
+			writemsg("GodMode Off");
+		}
+		else
+		{
+			godmode=true;
+			writemsg("GodMode On");
+		}
+	}
+	else if (stricmp(s,"channel7")==0)
+	{
+		writemsg("Rob Lays Eggs");
+	}
+	else if (stricmp(s,"lizardman")==0)
+	{
+		writemsg("Jeremy Lays Eggs");
+	}
+	else if (stricmp(s,"dominatrix")==0)
+	{
+		writemsg("On your knees worm!");
+	}
+	else if (stricmp(s,"cyborg")==0)
+	{
+		writemsg("Psyborgs Rule!");
+	}
+	else if (stricmp(s,"mooman")==0)
+	{
+		writemsg("Brady is better than you, and that ain't saying much!");
+	}
+	else if (stricmp(s,"raven")==0)
+	{
+		player.angst=player.maxangst;
+		player.shield=player.maxshield;
+		writemsg("Ambrosia");
+	}
+	else if (stricmp(s,"omni")==0)
+	{
+		for(i=0;i<MAPCOLS*MAPROWS;i++)
+			if (northwall[i] & 255)
+				player.northmap[i]=WALL_COLOR;
 
+		for(i=0;i<MAPCOLS*MAPROWS;i++)
+			if (westwall[i] & 255)
+				player.westmap[i]=WALL_COLOR;
+
+		writemsg("Omniscience");
+	}
+	else if (stricmp(s,"kmfdm")==0)
+	{
+		player.ammo[0]=999;
+		player.ammo[1]=999;
+		player.ammo[2]=999;
+		writemsg("Backpack of Holding");
+		oldshots=-1;
+	}
+	else if (stricmp(s,"beavis")==0)
+	{
+		player.levelscore=100;
+		player.primaries[0]=pcount[0];
+		player.primaries[1]=pcount[1];
+
+		for (i=0;i<7;i++)
+			player.secondaries[i]=scount[i];
+		writemsg("Time Warp");
+	}
+	else if (stricmp(s,"gulliver")==0)
+	{
+		if (midgetmode)
+		{
+			for (sprite_p=firstscaleobj.next;sprite_p!=&lastscaleobj;sprite_p=sprite_p->next)
+				sprite_p->scale--;
+
+			midgetmode=false;
+			writemsg("Midget Mode Off");
+		}
+		else
+		{
+			for (sprite_p=firstscaleobj.next;sprite_p!=&lastscaleobj;sprite_p=sprite_p->next)
+				sprite_p->scale++;
+
+			midgetmode=true;
+			writemsg("Midget Mode On");
+		}
+	}
+	else if (stricmp(s,"gimme")==0)
+	{
+		player.inventory[0]=20;
+		player.inventory[1]=20;
+		player.inventory[2]=15;
+		player.inventory[3]=10;
+		player.inventory[4]=10;
+		player.inventory[5]=10;
+		player.inventory[6]=10;
+		player.inventory[7]=10;
+		player.inventory[8]=10;
+#ifndef DEMO
+		player.inventory[9]=10;
+		player.inventory[10]=10;
+		player.inventory[11]=10;
+		player.inventory[12]=10;
+#endif
+		writemsg("Bag of Holding");
+	}
+	else if (stricmp(s,"taco")==0)
+	{
+		enemyviewmode^=1;
+		writemsg("Enemy view toggled");
+	}
+#if !defined(DEMO) && !defined(GAME1) && !defined(GAME2) && !defined(GAME3)
+	if (s[0]=='g' && s[1]=='o')
+	{
+		if (stricmp(s,"go1")==0) newmap(0,2);
+		else if (stricmp(s,"go2")==0) newmap(1,2);
+		else if (stricmp(s,"go3")==0) newmap(2,2);
+		else if (stricmp(s,"go4")==0) newmap(3,2);
+		else if (stricmp(s,"go5")==0) newmap(4,2);
+		else if (stricmp(s,"go6")==0) newmap(5,2);
+		else if (stricmp(s,"go7")==0) newmap(6,2);
+		else if (stricmp(s,"go8")==0) newmap(7,2);
+		else if (stricmp(s,"go9")==0) newmap(8,2);
+		else if (stricmp(s,"go10")==0) newmap(9,2);
+		else if (stricmp(s,"go11")==0) newmap(10,2);
+		else if (stricmp(s,"go12")==0) newmap(11,2);
+		else if (stricmp(s,"go13")==0) newmap(12,2);
+		else if (stricmp(s,"go14")==0) newmap(13,2);
+		else if (stricmp(s,"go15")==0) newmap(14,2);
+		else if (stricmp(s,"go16")==0) newmap(15,2);
+		else if (stricmp(s,"go17")==0) newmap(16,2);
+		else if (stricmp(s,"go18")==0) newmap(17,2);
+		else if (stricmp(s,"go19")==0) newmap(18,2);
+		else if (stricmp(s,"go20")==0) newmap(19,2);
+		else if (stricmp(s,"go21")==0) newmap(20,2);
+		else if (stricmp(s,"go22")==0) newmap(21,2);
+		else if (stricmp(s,"go23")==0) newmap(22,2);
+		else if (stricmp(s,"go24")==0) newmap(23,2);
+		else if (stricmp(s,"go25")==0) newmap(24,2);
+		else if (stricmp(s,"go26")==0) newmap(25,2);
+		else if (stricmp(s,"go27")==0) newmap(26,2);
+		else if (stricmp(s,"go28")==0) newmap(27,2);
+		else if (stricmp(s,"go29")==0) newmap(28,2);
+		else if (stricmp(s,"go30")==0) newmap(29,2);
+		else if (stricmp(s,"go31")==0) newmap(30,2);
+		else if (stricmp(s,"go32")==0) newmap(31,2);
+
+		INT_TimerHook(PlayerCommand);
+	}
+#endif
+	else if (s[0]=='b' && s[1]=='l')
+	{
+		if (stricmp(s,"blammo1")==0) player.weapons[2]=2;
+		else if (stricmp(s,"blammo2")==0) player.weapons[2]=3;
+		else if (stricmp(s,"blammo3")==0) player.weapons[2]=4;
+		else if (stricmp(s,"blammo4")==0) player.weapons[2]=16;
+		else if (stricmp(s,"blammo5")==0) player.weapons[2]=17;
+		else if (stricmp(s,"blammo6")==0) player.weapons[2]=18;
+
+		if (player.weapons[2]>=0)
+		{
+			loadweapon(player.weapons[2]);
+			player.currentweapon=2;
+			weapmode=0;
+		}
+	}
+
+	specialcode=false;
+	memset(secretbuf,0,sizeof(secretbuf));
+	secretindex=0;
+}
 
 void CheckSpawnAreas(void)
 {
@@ -4002,6 +4094,8 @@ void maingame(void)
 	}
 
 	VI_SetVGAMode();
+
+	SC.vrhelmet = cfgVrhelmet; /* FS: Restore original vrhelmet from CFG incase we overrode it */
 
 	player.timecount=timecount;
 	if (netmode)

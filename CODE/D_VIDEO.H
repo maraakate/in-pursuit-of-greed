@@ -99,6 +99,7 @@ extern byte *screen;
 extern byte *ylookup[SCREENHEIGHT];
 extern byte *transparency;
 extern byte *translookup[255];
+extern int cfgVrhelmet;
 
 
 /**** FUNCTIONS ****/

@@ -38,6 +38,8 @@
 #define MIDCPERIOD      428
 #define MIDCFREQ        8363
 
+#define USERKEYS		17
+
 /* Soundcards ID values */
 
 #define ID_NONE         0
@@ -173,7 +175,7 @@ typedef struct SoundCard_s
   word    SampleRate;
   char    DriverName[16];
   char    InversePan;
-  char    Ckeys[14];
+  char    Ckeys[USERKEYS];
   char    effecttracks;
   int     musicvol;
   int     sfxvol;

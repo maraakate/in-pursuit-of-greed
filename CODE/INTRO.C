@@ -202,7 +202,7 @@ extern  SoundCard SC;
 extern  boolean redo;
 int     cdr_drivenum;
 char	com_gamedir[12]; /* FS */
-
+int		cfgVrhelmet;
 
 /**** FUNCTIONS ****/
 
@@ -891,6 +891,7 @@ void LoadData(void)
 	InitSound();
 
 	/* FS: Quick toggles */
+	cfgVrhelmet = SC.vrhelmet;
 	if (MS_CheckParm("simuleyes"))
 	{
 		SC.vrhelmet = 1;

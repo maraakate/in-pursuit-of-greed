@@ -152,7 +152,7 @@ cursor_t cursors[MENUS][15]=
    0, 0, 0, 0,
 
 
-  };
+};
 
 
 int menumax[MENUS]=               // max cursor
@@ -1040,66 +1040,77 @@ void CheckMouse(void)
 
 void ShowMenu(int n)
 {
- byte *scr;
+	byte *scr;
 
- timedelay=timecount+KBDELAY2;
- lock_region((void near *)MenuCommand,(char *)MenuStub - (char near *)MenuCommand);
- INT_TimerHook(MenuCommand);
+	timedelay=timecount+KBDELAY2;
+	lock_region((void near *)MenuCommand,(char *)MenuStub - (char near *)MenuCommand);
+	INT_TimerHook(MenuCommand);
 
- scr=(byte *)malloc(64000);
- if (scr==NULL) MS_Error("ShowMenu: Out of Memory!");
- memcpy(scr,screen,64000);
- if (SC.animation) MenuAnimate();
- MouseShow();
- ShowMenuLevel(n);
- quitmenu=false;
- do
-  {
-   MenuShowCursor(menucursor);
-   CheckMouse();
-   if (menuexecute)
-    {
-     Execute(menulevel,menucursor);
-     menuexecute=false;
-     }
-   if (downlevel)
-    {
-     if (menulevel==0) quitmenu=true;
-      else ShowMenuLevel(0);
-     downlevel=false;
-     }
-   if (goright)
-    {
-     MenuRight();
-     goright=false;
-     }
-   if (goleft)
-    {
-     MenuLeft();
-     goleft=false;
-     }
-   if (netmode) TimeUpdate();
-   } while (!quitmenu);
- MouseHide();
- memcpy(screen,scr,64000);
- free(scr);
- if (gameloaded)
-  {
-   if (SC.vrhelmet==0)
-    {
-     while (currentViewSize<SC.screensize)
-      ChangeViewSize(true);
-     while (currentViewSize>SC.screensize)
-      ChangeViewSize(false);
-     }
-   }
- dSaveSetup(&SC,"SETUP.CFG");
- turnrate=0;
- moverate=0;
- fallrate=0;
- strafrate=0;
- ResetMouse();
- }
+	scr=(byte *)malloc(64000);
+	if (scr==NULL)
+		MS_Error("ShowMenu: Out of Memory!");
+	memcpy(scr,screen,64000);
+	if (SC.animation)
+		MenuAnimate();
+	MouseShow();
+	ShowMenuLevel(n);
+	quitmenu=false;
+	do
+	{
+		MenuShowCursor(menucursor);
+		CheckMouse();
+		if (menuexecute)
+		{
+			Execute(menulevel,menucursor);
+			menuexecute=false;
+		}
+		if (downlevel)
+		{
+			if (menulevel==0)
+				quitmenu=true;
+			else
+				ShowMenuLevel(0);
+			downlevel=false;
+		}
+		if (goright)
+		{
+			MenuRight();
+			goright=false;
+		}
+		if (goleft)
+		{
+			MenuLeft();
+			goleft=false;
+		}
+		if (netmode)
+			TimeUpdate();
+	} while (!quitmenu);
+
+	MouseHide();
+	memcpy(screen,scr,64000);
+	free(scr);
+
+	if (gameloaded)
+	{
+		if (SC.vrhelmet==0)
+		{
+			while (currentViewSize<SC.screensize)
+				ChangeViewSize(true);
+			while (currentViewSize>SC.screensize)
+				ChangeViewSize(false);
+		}
+	}
+
+	if (!gameloaded)
+		SC.vrhelmet = cfgVrhelmet; /* FS: Restore original vrhelmet from CFG incase we overrode it */
+
+	dSaveSetup(&SC,"SETUP.CFG");
+	turnrate=0;
+	moverate=0;
+	fallrate=0;
+	strafrate=0;
+	ResetMouse();
+}
 
 /**************************************************************************/
 
@@ -1235,36 +1246,40 @@ void ShowPause(void)
 
 void StartWait(void)
 {
- int i, lump;
+	int i, lump;
 
- memcpy(viewbuffer,screen,64000);
- lump=CA_GetNamedNum("wait");
- for(i=0;i<4;i++) waitpics[i]=CA_CacheLump(lump+i);
- waitanim=0;
- VI_DrawMaskedPic2(106,72,waitpics[0]);
- timedelay=timecount+10;
- waiting=true;
- }
+	memcpy(viewbuffer,screen,64000);
+	lump=CA_GetNamedNum("wait");
 
+	for(i=0;i<4;i++)
+		waitpics[i]=CA_CacheLump(lump+i);
+
+	waitanim=0;
+	VI_DrawMaskedPic2(106,72,waitpics[0]);
+	timedelay=timecount+10;
+	waiting=true;
+}
 
 void UpdateWait(void)
 {
- if (timecount>timedelay)
-  {
-   ++waitanim;
-   waitanim&=3;
-   VI_DrawMaskedPic2(106,72,waitpics[waitanim]);
-   timedelay=timecount+10;
-   }
- }
-
+	if (timecount>timedelay)
+	{
+		++waitanim;
+		waitanim&=3;
+		VI_DrawMaskedPic2(106,72,waitpics[waitanim]);
+		timedelay=timecount+10;
+	}
+}
 
 void EndWait(void)
 {
- int lump, i;
+	int lump, i;
 
- lump=CA_GetNamedNum("wait");
- for(i=0;i<4;i++) CA_FreeLump(lump+i);
- memcpy(screen,viewbuffer,64000);
- waiting=false;
- }
+	lump=CA_GetNamedNum("wait");
+
+	for(i=0;i<4;i++)
+		CA_FreeLump(lump+i);
+
+	memcpy(screen,viewbuffer,64000);
+	waiting=false;
+}

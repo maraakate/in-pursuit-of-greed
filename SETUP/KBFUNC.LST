@@ -1,4 +1,4 @@
-Turbo Assembler	 Version 4.1	    05/16/96 16:56:10	    Page 1
+Turbo Assembler	 Version 4.1	    10/14/15 22:33:07	    Page 1
 kbfunc.asm
 
 
@@ -50,7 +50,7 @@ kbfunc.asm
      45
      46	00000030			 ends kbdriver
      47					 end
-Turbo Assembler	 Version 4.1	    05/16/96 16:56:10	    Page 2
+Turbo Assembler	 Version 4.1	    10/14/15 22:33:07	    Page 2
 Symbol Table
 
 
@@ -58,16 +58,16 @@ Symbol Table
 
 Symbol Name			  Type	 Value
 
-??date				  Text	 "05/16/96"
+??date				  Text	 "10/14/15"
 ??filename			  Text	 "kbfunc  "
-??time				  Text	 "16:56:10"
+??time				  Text	 "22:33:07"
 ??version			  Number 040A
 @32Bit				  Text	 1
 @CodeSize			  Text	 0
 @Cpu				  Text	 0F8FH
 @DataSize			  Text	 0
 @FileName			  Text	 kbfunc
-@Interface			  Text	 01h
+@Interface			  Text	 001h
 @Model				  Text	 1
 @WordSize			  Text	 4
 @code				  Text	 FLAT
