@@ -55,7 +55,7 @@ boolean		changingweapons, weaponlowering, quitgame, togglemapmode,
 			hurtborder, recording, playback, activatemenu, specialcode,
 			debugmode, gameloaded, nospawn, doorsound, deadrestart, ticker,
 			togglegoalitem, waterdrop, gamepause, ExitLevel, exitexists, warpjammer,
-			paused, QuickExit, autorun, ToggleRearView, RearViewOn, checktrigger,
+			paused, QuickExit, ToggleRearView, RearViewOn, checktrigger,
 			activatehelp, useitem, toggleautorun, goiright, goileft, activatebrief,
 			midgetmode, autotarget=1, toggleautotarget, adjustvrangle;
 float		adjustvrdist;
@@ -1915,7 +1915,7 @@ void ControlMovement (void)
 	}
 
 	/* check run/slow keys */
-	if (in_button[bt_run] || autorun)
+	if (in_button[bt_run] || SC.autorun)
 	{
 		modifiedSpeed=(PLAYERMOVESPEED)*6 + player.runmod;
 		modifiedTurn=playerturnspeed*2.5;
@@ -2296,7 +2296,7 @@ void Special_Code(char *s)
 	int        i;
 	int		inputlength, x;
 
-	if (netmode && !MS_CheckParm("ravenger"))
+	if (netmode && !MS_CheckParm("ravenger")) /* Allow cheats in mulitplayer! */
 	{
 		specialcode=false;
 		memset(secretbuf,0,sizeof(secretbuf));
@@ -2309,7 +2309,7 @@ void Special_Code(char *s)
 	for (x = 0; x < inputlength; x++)
 		s[x] = Q_tolower(s[x]);
 
-	if (stricmp(s,"belfast")==0)
+	if (stricmp(s,"belfast")==0) /* Kill all monsters */
 	{
 		for (sprite_p=firstscaleobj.next; sprite_p!=&lastscaleobj;sprite_p=sprite_p->next)
 		{
@@ -2357,13 +2357,13 @@ void Special_Code(char *s)
 	{
 		writemsg("Brady is better than you, and that ain't saying much!");
 	}
-	else if (stricmp(s,"raven")==0)
+	else if (stricmp(s,"raven")==0) /* Max health and shield */
 	{
 		player.angst=player.maxangst;
 		player.shield=player.maxshield;
 		writemsg("Ambrosia");
 	}
-	else if (stricmp(s,"omni")==0)
+	else if (stricmp(s,"omni")==0) /* Fill in auto-map */
 	{
 		for(i=0;i<MAPCOLS*MAPROWS;i++)
 			if (northwall[i] & 255)
@@ -2375,7 +2375,7 @@ void Special_Code(char *s)
 
 		writemsg("Omniscience");
 	}
-	else if (stricmp(s,"kmfdm")==0)
+	else if (stricmp(s,"kmfdm")==0) /* Give ammo */
 	{
 		player.ammo[0]=999;
 		player.ammo[1]=999;
@@ -2383,7 +2383,7 @@ void Special_Code(char *s)
 		writemsg("Backpack of Holding");
 		oldshots=-1;
 	}
-	else if (stricmp(s,"beavis")==0)
+	else if (stricmp(s,"beavis")==0) /* Spawn the exit warp as soon as an enemy is killed */
 	{
 		player.levelscore=100;
 		player.primaries[0]=pcount[0];
@@ -3725,8 +3725,8 @@ void PlayLoop (void)
    if (netmode) NetGetData();
    if (toggleautorun)
     {
-     autorun^=1;
-     if (autorun) writemsg("Auto-Run On");
+     SC.autorun^=1;
+     if (SC.autorun) writemsg("Auto-Run On");
       else writemsg("Auto-Run Off");
      toggleautorun=false;
      }

@@ -60,6 +60,8 @@
 #define MOD_6CHN    0x4E484336L
 #define MOD_8CHN    0x4E484338L
 
+#pragma pack (1)
+
 typedef struct {
     char    SampleName[22];
     word    Length;
@@ -292,10 +294,12 @@ typedef struct {
     byte    Pad2[4];
 } IffVHdr;
 
+#pragma noalign (IffChan)
 typedef struct {
     dword   Channels;
 } IffChan;
 
+#pragma pack (4)
 
 #ifdef  __cplusplus
 extern "C" {

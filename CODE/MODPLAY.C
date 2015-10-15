@@ -129,7 +129,7 @@ void InitSound(void)
 		SC.inversepan=false;
 		SC.screensize=0;
 		SC.camdelay=35;
-		SC.effecttracks=4;
+		SC.effecttracks=8;
 		SC.mouse=1;
 		SC.joystick=0;
 
@@ -156,6 +156,7 @@ void InitSound(void)
 
 		lighting=1;
 		changelight=SC.ambientlight;
+		SC.autorun=1;
 
 		if (autodetect)
 		{

@@ -1935,7 +1935,7 @@ void newplayer(int map,int chartype,int difficulty)
     player.weapons[0]=15;
     player.weapons[1]=12;
     break;
-   case 5:
+   case 5: // "bighead" secret character -- basically a better version of the lizard
     player.weapons[0]=8;
     player.weapons[1]=9;
    }

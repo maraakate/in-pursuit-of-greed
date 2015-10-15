@@ -347,16 +347,16 @@ static Pattern *MODLoadPattern(int Handle, int NumTracks)
     word Period;
 
     if (!(DPatt = (Pattern*)malloc(2+(1+5*NumTracks)*64))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         return NULL;
     }
     if (!(SPatt = (byte*)malloc(NumTracks<<8))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         free(DPatt);
         return NULL;
     }
     if (read(Handle,SPatt,NumTracks<<8) != (NumTracks<<8)) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         free(SPatt);
         free(DPatt);
         return NULL;
@@ -450,11 +450,11 @@ static DSM *MODLoadModule(int Handle, long Length)
     int Index;
 
     if (!(Module = (DSM*)calloc(1,sizeof(DSM)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         return NULL;
     }
     if (read(Handle,&Header,sizeof(Header)) != sizeof(Header)) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         dFreeModule(Module);
         return NULL;
     }
@@ -468,7 +468,7 @@ static DSM *MODLoadModule(int Handle, long Length)
         Module->Header.NumTracks = 8;
     }
     else {
-	dError = ERR_FORMAT;
+        dError = ERR_FORMAT;
         dFreeModule(Module);
         return NULL;
     }
@@ -497,12 +497,12 @@ static DSM *MODLoadModule(int Handle, long Length)
 
     /* allocate sample and pattern pointer tables */
     if (!(Module->Samples = (Sample**)calloc(Module->Header.NumSamples,sizeof(Sample *)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         dFreeModule(Module);
         return NULL;
     }
     if (!(Module->Patterns = (Pattern**)calloc(Module->Header.NumPatterns,sizeof(Pattern *)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         dFreeModule(Module);
         return NULL;
     }
@@ -553,26 +553,26 @@ static Pattern *S3MLoadPattern(int Handle, long SeekPos, byte *ChanMap)
     byte Row,Flags,Track,Note,Inst,Volume,Effect,Param,PattLoop;
 
     if (!(DPatt = (Pattern*)malloc(70+2+(1+6*MAXTRACKS)*64))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         return NULL;
     }
     if (lseek(Handle,SeekPos,SEEK_SET) < 0) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         free(DPatt);
         return NULL;
     }
     if (read(Handle,&Length,sizeof(Length)) != sizeof(Length)) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         free(DPatt);
         return NULL;
     }
     if (!(SPatt = (byte*)malloc(Length -= 2))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         free(DPatt);
         return NULL;
     }
     if (read(Handle,SPatt,Length) != Length) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         free(SPatt);
         free(DPatt);
         return NULL;
@@ -843,15 +843,15 @@ static Sample *S3MLoadSample(int Handle, long SeekPos)
     Sample *SampPtr;
 
     if (lseek(Handle,SeekPos,SEEK_SET) < 0) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         return NULL;
     }
     if (read(Handle,&Instr,sizeof(Instr)) != sizeof(Instr)) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         return NULL;
     }
     if (Instr.Type == 1 && Instr.Magic != S3M_SCRS) {
-	dError = ERR_FORMAT;
+        dError = ERR_FORMAT;
         return NULL;
     }
     if (Instr.Type != 1) {
@@ -859,7 +859,7 @@ static Sample *S3MLoadSample(int Handle, long SeekPos)
         Instr.DataPtr = Instr.Length = Instr.LoopStart = Instr.LoopEnd = 0;
     }
     else if (lseek(Handle,(dword)Instr.DataPtr<<4,SEEK_SET) < 0) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         return NULL;
     }
     if (!(SampPtr = LoadSample(Handle,Instr.Length,SF_8BITS|SF_UNSIGNED)))
@@ -898,41 +898,41 @@ static DSM *S3MLoadModule(int Handle, long Length)
     int Index;
 
     if (!(Module = (DSM*)calloc(1,sizeof(DSM)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         return NULL;
     }
     if (read(Handle,&Header,sizeof(Header)) != sizeof(Header)) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         dFreeModule(Module);
         return NULL;
     }
     if (Header.Magic != S3M_SCRM || Header.NumOrders > MAXORDERS ||
         Header.NumPatterns > MAXORDERS || Header.NumSamples > MAXSAMPLES) {
-	dError = ERR_FORMAT;
+        dError = ERR_FORMAT;
         dFreeModule(Module);
         return NULL;
     }
     if (read(Handle,Module->Header.Orders,Header.NumOrders) != Header.NumOrders) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         dFreeModule(Module);
         return NULL;
     }
     if (read(Handle,SampTab,2*Header.NumSamples) != 2*Header.NumSamples) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         dFreeModule(Module);
         return NULL;
     }
     if (read(Handle,PattTab,2*Header.NumPatterns) != 2*Header.NumPatterns) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         dFreeModule(Module);
         return NULL;
     }
     if (Header.DefPan == 0xFC) {
         if (read(Handle,PanMap,sizeof(PanMap)) != sizeof(PanMap)) {
-	    dError = ERR_FILEIO;
-	    dFreeModule(Module);
-	    return NULL;
-	}
+            dError = ERR_FILEIO;
+            dFreeModule(Module);
+            return NULL;
+        }
     }
 
     /* fill the SONG structure */
@@ -948,16 +948,16 @@ static DSM *S3MLoadModule(int Handle, long Length)
     Module->Header.InitBPM = Header.BPM;
     Module->Header.NumTracks = 0;
     for (Index = 0; Index < 32; Index++) {
-	Header.ChanMap[Index] &= 0x7F;
-	ChanMap[Index] = 0xFF;
-	if (Module->Header.NumTracks >= MAXTRACKS) continue;
-	else if (Header.ChanMap[Index] <= 15) {
-	    PanPos = (Header.ChanMap[Index] <= 7) ? PAN_LEFT : PAN_RIGHT;
-	    if ((Header.DefPan == 0xFC) && (PanMap[Index] & 0x20))
-		PanPos = (PanMap[Index] & 0x0F) << 3;
-	    Module->Header.ChanMap[Module->Header.NumTracks] = PanPos;
-	    ChanMap[Index] = (Module->Header.NumTracks)++;
-	}
+        Header.ChanMap[Index] &= 0x7F;
+        ChanMap[Index] = 0xFF;
+        if (Module->Header.NumTracks >= MAXTRACKS) continue;
+        else if (Header.ChanMap[Index] <= 15) {
+            PanPos = (Header.ChanMap[Index] <= 7) ? PAN_LEFT : PAN_RIGHT;
+            if ((Header.DefPan == 0xFC) && (PanMap[Index] & 0x20))
+                PanPos = (PanMap[Index] & 0x0F) << 3;
+            Module->Header.ChanMap[Module->Header.NumTracks] = PanPos;
+            ChanMap[Index] = (Module->Header.NumTracks)++;
+        }
     }
     for (Index = 0; Index < Module->Header.NumOrders; Index++)
 	if (Module->Header.Orders[Index] == 0xFF) break;
@@ -965,32 +965,32 @@ static DSM *S3MLoadModule(int Handle, long Length)
 
     /* allocate sample and pattern pointer tables */
     if (!(Module->Samples = (Sample**)calloc(Module->Header.NumSamples,sizeof(Sample *)))) {
-	dError = ERR_NOMEM;
-	dFreeModule(Module);
-	return NULL;
+        dError = ERR_NOMEM;
+        dFreeModule(Module);
+        return NULL;
     }
     if (!(Module->Patterns = (Pattern**)calloc(Module->Header.NumPatterns,sizeof(Pattern *)))) {
-	dError = ERR_NOMEM;
-	dFreeModule(Module);
-	return NULL;
+        dError = ERR_NOMEM;
+        dFreeModule(Module);
+        return NULL;
     }
 
     /* fill the PATT structures */
     for (Index = 0; Index < Header.NumPatterns; Index++) {
-	if (!(Module->Patterns[Index] = S3MLoadPattern(Handle,
-		(dword)PattTab[Index]<<4,ChanMap))) {
-	    dFreeModule(Module);
-	    return NULL;
-	}
+        if (!(Module->Patterns[Index] = S3MLoadPattern(Handle,
+                (dword)PattTab[Index]<<4,ChanMap))) {
+            dFreeModule(Module);
+            return NULL;
+        }
     }
 
     /* fill the INST structures */
     for (Index = 0; Index < Header.NumSamples; Index++) {
-	if (!(Module->Samples[Index] = S3MLoadSample(Handle,
-		(dword)SampTab[Index]<<4))) {
-	    dFreeModule(Module);
-	    return NULL;
-	}
+        if (!(Module->Samples[Index] = S3MLoadSample(Handle,
+                (dword)SampTab[Index]<<4))) {
+            dFreeModule(Module);
+            return NULL;
+        }
     }
     return Module;
 }
@@ -1016,7 +1016,7 @@ static Pattern *MTMLoadPattern(word *Seq, MTMTrack *Tracks)
     byte Row,Track,Flags,Note,Inst,Effect,Param;
 
     if (!(DPatt = (Pattern*)malloc(2+(1+5*MAXTRACKS)*64))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         return NULL;
     }
     D = DPatt->Data;
@@ -1105,13 +1105,13 @@ static DSM *MTMLoadModule(int Handle, long Length)
 
     /* open MTM module file */
     if (!(Module = (DSM*)calloc(1,sizeof(DSM)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         return NULL;
     }
 
     /* load MTM header */
     if (read(Handle,&Header,sizeof(Header)) != sizeof(Header)) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         dFreeModule(Module);
         return NULL;
     }
@@ -1119,7 +1119,7 @@ static DSM *MTMLoadModule(int Handle, long Length)
             (Header.NumChans > MAXTRACKS) ||
        //     (Header.NumSamples > MAXSAMPLES) ||
             (Header.BeatsPerTrack != 64)) {
-	dError = ERR_FORMAT;
+        dError = ERR_FORMAT;
         dFreeModule(Module);
         return NULL;
     }
@@ -1141,24 +1141,24 @@ static DSM *MTMLoadModule(int Handle, long Length)
 
     /* allocate sample and pattern pointer tables */
     if (!(Module->Samples = (Sample**)calloc(Module->Header.NumSamples,sizeof(Sample *)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         dFreeModule(Module);
         return NULL;
     }
     if (!(Module->Patterns = (Pattern**)calloc(Module->Header.NumPatterns,sizeof(Pattern *)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         dFreeModule(Module);
         return NULL;
     }
 
     /* allocate MTM sample and track structures */
     if (!(Samples = (MTMSample*)calloc(Module->Header.NumSamples,sizeof(MTMSample)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         dFreeModule(Module);
         return NULL;
     }
     if (!(Tracks = (MTMTrack*)calloc(Header.NumTracks,sizeof(MTMTrack)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         free(Samples);
         dFreeModule(Module);
         return NULL;
@@ -1166,7 +1166,7 @@ static DSM *MTMLoadModule(int Handle, long Length)
 
     /* load MTM sample structures */
     if (read(Handle,Samples,Module->Header.NumSamples*sizeof(MTMSample)) != Module->Header.NumSamples*sizeof(MTMSample)) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         free(Tracks);
         free(Samples);
         dFreeModule(Module);
@@ -1175,7 +1175,7 @@ static DSM *MTMLoadModule(int Handle, long Length)
 
     /* load the SONG order list */
     if (read(Handle,Module->Header.Orders,128) != 128) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         free(Tracks);
         free(Samples);
         dFreeModule(Module);
@@ -1184,7 +1184,7 @@ static DSM *MTMLoadModule(int Handle, long Length)
 
     /* load MTM tracks */
     if (read(Handle,Tracks,Header.NumTracks*sizeof(MTMTrack)) != Header.NumTracks*sizeof(MTMTrack)) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         free(Tracks);
         free(Samples);
         dFreeModule(Module);
@@ -1194,7 +1194,7 @@ static DSM *MTMLoadModule(int Handle, long Length)
     /* fill PATT structures */
     for (Index = 0; Index < Module->Header.NumPatterns; Index++) {
         if (read(Handle,TrackSeq,sizeof(TrackSeq)) != sizeof(TrackSeq)) {
-	    dError = ERR_FILEIO;
+            dError = ERR_FILEIO;
             free(Tracks);
             free(Samples);
             dFreeModule(Module);
@@ -1211,7 +1211,7 @@ static DSM *MTMLoadModule(int Handle, long Length)
 
     /* skip MTM comments data */
     if (lseek(Handle,Header.CommentLength,SEEK_CUR) < 0) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         free(Samples);
         dFreeModule(Module);
         return NULL;
@@ -1256,16 +1256,16 @@ static Pattern *GG9LoadPattern(int Handle, int Tempo, int BreakRow)
     int InsertTempo, InsertBreak;
 
     if (!(DPatt = (Pattern*)malloc(2+(1+6*8)*64))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         return NULL;
     }
     if (!(SPatt = (byte*)malloc(3*8*64))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         free(DPatt);
         return NULL;
     }
     if (read(Handle,SPatt,3*8*64) != 3*8*64) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         free(SPatt);
         free(DPatt);
         return NULL;
@@ -1404,21 +1404,21 @@ static DSM *GG9LoadModule(int Handle, long Length)
     int Index;
 
     if (!(Module = (DSM*)calloc(1,sizeof(DSM)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         return NULL;
     }
     if (read(Handle,&Header,sizeof(Header)) != sizeof(Header)) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         dFreeModule(Module);
         return NULL;
     }
     if (Header.Magic != GG9_MAGIC || Header.NumSamples > 64) {
-	dError = ERR_FORMAT;
+        dError = ERR_FORMAT;
         dFreeModule(Module);
         return NULL;
     }
     if (read(Handle,Samples,sizeof(GG9Sample)*Header.NumSamples) != sizeof(GG9Sample)*Header.NumSamples) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         dFreeModule(Module);
         return NULL;
     }
@@ -1445,12 +1445,12 @@ static DSM *GG9LoadModule(int Handle, long Length)
 
     /* allocate sample and pattern pointer tables */
     if (!(Module->Samples = (Sample**)calloc(Module->Header.NumSamples,sizeof(Sample *)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         dFreeModule(Module);
         return NULL;
     }
     if (!(Module->Patterns = (Pattern**)calloc(Module->Header.NumPatterns,sizeof(Pattern *)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         dFreeModule(Module);
         return NULL;
     }
@@ -1494,16 +1494,16 @@ static Pattern *STMLoadPattern(int Handle)
     byte Row,Track,Flags,Note,Inst,Volume,Effect,Param;
 
     if (!(DPatt = (Pattern*)malloc(2+(1+6*4)*64))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         return NULL;
     }
     if (!(SPatt = (byte*)malloc(4*4*64))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         free(DPatt);
         return NULL;
     }
     if (read(Handle,SPatt,4*4*64) != 4*4*64) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         free(SPatt);
         free(DPatt);
         return NULL;
@@ -1642,16 +1642,16 @@ static DSM *STMLoadModule(int Handle, long Length)
     int Index;
 
     if (!(Module = (DSM*)calloc(1,sizeof(DSM)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         return NULL;
     }
     if (read(Handle,&Header,sizeof(Header)) != sizeof(Header)) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         dFreeModule(Module);
         return NULL;
     }
     if (memcmp(Header.Tracker,STM_TRACKER,sizeof(Header.Tracker))) {
-	dError = ERR_FORMAT;
+        dError = ERR_FORMAT;
         dFreeModule(Module);
         return NULL;
     }
@@ -1678,12 +1678,12 @@ static DSM *STMLoadModule(int Handle, long Length)
 
     /* allocate sample and pattern pointer tables */
     if (!(Module->Samples = (Sample**)calloc(Module->Header.NumSamples,sizeof(Sample *)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         dFreeModule(Module);
         return NULL;
     }
     if (!(Module->Patterns = (Pattern**)calloc(Module->Header.NumPatterns,sizeof(Pattern *)))) {
-	dError = ERR_NOMEM;
+        dError = ERR_NOMEM;
         dFreeModule(Module);
         return NULL;
     }
@@ -1779,11 +1779,11 @@ DSM *dImportModule(char *Filename, int Form)
     long Length;
 
     if ((Handle = open(Filename,O_RDONLY|O_BINARY)) < 0) {
-	dError = ERR_NOFILE;
+        dError = ERR_NOFILE;
         return NULL;
     }
     if ((Length = filelength(Handle)) < 0) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         close(Handle);
         return NULL;
     }
@@ -1813,11 +1813,11 @@ Sample *dImportSample(char *Filename, int Form)
     long Length;
 
     if ((Handle = open(Filename,O_RDONLY|O_BINARY)) < 0) {
-	dError = ERR_NOFILE;
+        dError = ERR_NOFILE;
         return NULL;
     }
     if ((Length = filelength(Handle)) < 0) {
-	dError = ERR_FILEIO;
+        dError = ERR_FILEIO;
         close(Handle);
         return NULL;
     }

@@ -89,36 +89,29 @@ static int GetSyncTicks(void)
 
 static void interrupt TimerHandler(void)
 {
- static int TimerSem = 0;
-
- if (TimerSem==0)
-  {
-   TimerSem++;
-   outp(0x20,0x20);
-   _enable();
-   if (TimerSync)
-    {
-     WaitVR();
-     outp(0x43,0x30);
-     outp(0x40,TimerSpeed & 0xff);
-     outp(0x40,TimerSpeed >> 8);
-     }
-   (*UserTimer)();
-   }
- else
-  {
-   outp(0x20,0x20);
-   _enable();
-   }
- if ((TimerCount+=TimerSpeed)>=0x10000)
-  {
-   TimerCount-=0x10000;
-   (*BiosTimer)();
-   }
- if (TimerSem)
-  TimerSem--;
- }
-
+    static int TimerSem = 0;
+    if (TimerSem) {
+        outp(0x20,0x20);
+    }
+    else {
+        TimerSem++;
+        if (TimerSync) {
+            WaitVR();
+            outp(0x43,0x30);
+            outp(0x40,TimerSpeed & 0xff);
+            outp(0x40,TimerSpeed >> 8);
+        }
+        (*UserTimer)();
+        if ((TimerCount += TimerSpeed) >= 0x10000) {
+            TimerCount -= 0x10000;
+            (*BiosTimer)();
+        }
+        else {
+            outp(0x20,0x20);
+        }
+        TimerSem--;
+    }
+}
 
 static void IdleTimer(void)
 {

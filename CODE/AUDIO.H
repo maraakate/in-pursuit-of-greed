@@ -164,43 +164,44 @@ typedef struct {
 /* Internal soundcards configuration structure */
 
 typedef struct SoundCard_s
- {
-  byte    ID;
-  byte    Modes;
-  word    Port;
-  byte    IrqLine;
-  byte    DmaChannel;
-  word    SampleRate;
-  char    DriverName[16];
-  char    inversepan;
-  char    ckeys[USERKEYS];
-  char    effecttracks;
-  int     musicvol;
-  int     sfxvol;
-  int     ambientlight;
-  int     camdelay;
-  int     screensize;
-  char    animation;
-  char    violence;
-  char    joystick;
-  char    mouse;
-  int     chartype;
-  int     socket;
-  int     numplayers;
-  char    dialnum[13];
-  int     com;
-  int     serplayers;
-  char    netname[13];
-  word    jcenx, jceny, xsense, ysense;
-  int     rightbutton, leftbutton;
-  int     joybut1, joybut2;
-  int     netmap, netdifficulty;
-  int     mousesensitivity;
-  int     turnspeed, turnaccel;
-  int     vrhelmet;
-  int     vrangle;
-  int     vrdist;
-  } SoundCard;
+{
+	byte	ID;
+	byte	Modes;
+	word	Port;
+	byte	IrqLine;
+	byte	DmaChannel;
+	word	SampleRate;
+	char	DriverName[16];
+	char	inversepan;
+	char	ckeys[USERKEYS];
+	char	effecttracks;
+	int		musicvol;
+	int		sfxvol;
+	int		ambientlight;
+	int		camdelay;
+	int		screensize;
+	char	animation;
+	char	violence;
+	char	joystick;
+	char	mouse;
+	int		chartype;
+	int		socket;
+	int		numplayers;
+	char		dialnum[13];
+	int		com;
+	int		serplayers;
+	char	netname[13];
+	word	jcenx, jceny, xsense, ysense;
+	int		rightbutton, leftbutton;
+	int		joybut1, joybut2;
+	int		netmap, netdifficulty;
+	int		mousesensitivity;
+	int		turnspeed, turnaccel;
+	int		vrhelmet;
+	int		vrangle;
+	int		vrdist;
+	int		autorun;
+} SoundCard;
 
 /* RIFF file and block headers structures */
 

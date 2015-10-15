@@ -6,7 +6,7 @@
 *                           by Carlos Hasan
 *
 * Filename:     import.c
-* Version:      Revision 1.3
+* Version:      Revision 1.5
 *
 * Language:     WATCOM C
 * Environment:  IBM PC (DOS/4GW)
@@ -15,6 +15,12 @@
 *
 * Revision History:
 * ----------------
+*
+* Revision 1.5  94/12/31  10:47:44  chv
+* Minor changes.
+*
+* Revision 1.4  94/12/26  11:37:34  chv
+* Fixed bug in the MTM pattern loader (notes were transposed one halfnote).
 *
 * Revision 1.3  94/11/17  16:58:20  chv
 * Added Composer 669 and Scream Tracker 2.0 import routines
@@ -688,6 +694,9 @@ static DSM *S3MLoadModule(int Handle, long Length)
             ChanMap[Index] = (Module->Header.NumTracks)++;
         }
     }
+    for (Index = 0; Index < Module->Header.NumOrders; Index++)
+	if (Module->Header.Orders[Index] == 0xFF) break;
+//    Module->Header.NumOrders = Index;
 
     /* allocate sample and pattern pointer tables */
     if (!(Module->Samples = (Sample**)calloc(Module->Header.NumSamples,sizeof(Sample *)))) {
@@ -757,7 +766,7 @@ static Pattern *MTMLoadPattern(word *Seq, MTMTrack *Tracks)
                 Flags = 0;
                 if (Note) {
                     Flags |= 0x80;
-                    Note += 12*2;
+                    Note += 12*2+1;
                 }
                 if (Inst) Flags |= 0x40;
                 if (Effect | Param) Flags |= 0x10;
@@ -841,8 +850,10 @@ static DSM *MTMLoadModule(int Handle, long Length)
         dFreeModule(Module);
         return NULL;
     }
-    if (Header.Magic != MTM_MAGIC || Header.NumChans > MAXTRACKS ||
-        Header.NumSamples > MAXSAMPLES || Header.BeatsPerTrack != 64) {
+    if (((Header.Magic & MTM_MASK) != MTM_MAGIC) ||
+            (Header.NumChans > MAXTRACKS) ||
+       //     (Header.NumSamples > MAXSAMPLES) ||
+            (Header.BeatsPerTrack != 64)) {
         dError = ERR_FORMAT;
         dFreeModule(Module);
         return NULL;

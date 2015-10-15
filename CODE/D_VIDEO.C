@@ -54,7 +54,7 @@ void VI_SetTextMode(void)
  union REGS r;
 
  r.w.ax = 3;
- int386(0x10,(const union REGS *)&r,&r);
+ int386(0x10,&r,&r);
  }
 
 
@@ -63,7 +63,7 @@ void VI_SetVGAMode(void)
  union REGS r;
 
  r.w.ax = 0x13;
- int386(0x10,(const union REGS *)&r,&r);
+ int386(0x10,&r,&r);
  }
 
 

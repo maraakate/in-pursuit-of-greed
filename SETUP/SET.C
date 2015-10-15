@@ -1876,7 +1876,7 @@ void SetupProgram(SoundCard *SC)
 		SC->InversePan=0;
 		SC->screensize=0;
 		SC->camdelay=35;
-		SC->effecttracks=4;
+		SC->effecttracks=8;
 		SC->mouse=1;
 		SC->jstick=0;
 		SC->chartype=0;
@@ -1900,6 +1900,7 @@ void SetupProgram(SoundCard *SC)
 		SC->vrhelmet=0;
 		SC->vrdist=DEFAULTVRDIST;
 		SC->vrangle=DEFAULTVRANGLE;
+		SC->autorun=1;
 	}
 	playernum=SC->numplayers;
 	socketnum=SC->socket;
