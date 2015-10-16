@@ -13,7 +13,7 @@
 
 /**** CONSTANTS ****/
 
-#define DEMO
+//#define DEMO
 
 #define NUMDRIVERS          (sizeof(DriversTable)/sizeof(DRIVER))
 #define bt_north            0

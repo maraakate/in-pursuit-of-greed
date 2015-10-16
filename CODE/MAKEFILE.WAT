@@ -5,10 +5,10 @@ EXE      = GREED
 ASM      = TASM
 BINDER   = 4GWBIND 
 BFLAGS   = 4GWPRO.EXE $(EXE) ..\$(EXE) 
-AFLAGS   = /mx /m2 /t /w2 /z
-AFLAGS2  = /5ps /e /mf /zq /w9
-CFLAGS   = /mf /zq /zp4 /oeatx /5s /fp5 /w9 /ei 
-CFLAGS2  = /zq /osx /3 /w9 /ei
+AFLAGS   = $(EXTERNOPT) /mx /m2 /t /w2 /z
+AFLAGS2  = $(EXTERNOPT) /5ps /e /mf /zq /w9
+CFLAGS   = $(EXTERNOPT) /mf /zq /zp4 /oeatx /5s /fp5 /w9 /ei 
+CFLAGS2  = $(EXTERNPOT) /zq /osx /3 /w9 /ei
 LFLAGS   = /mf /zq /l=DOS4G /fe=$(EXE) /fm /k16384
 OBJS     = constant.obj raven.obj intro.obj blitbuf.obj &
 	   r_public.obj r_spans.obj r_conten.obj r_render.obj r_walls.obj ra_draw.obj r_plane.obj &
@@ -19,7 +19,7 @@ OBJS     = constant.obj raven.obj intro.obj blitbuf.obj &
 
 $(EXE).exe: $(OBJS) wstub.c
 	$(LD) $(LFLAGS) *.obj 
-	copy greed.exe ..
+	copy $(EXE).exe ..
 #        $(BINDER) $(BFLAGS) 
 
 ra_draw.obj: ra_draw.asm viewsize.inc
@@ -38,13 +38,20 @@ wstub: wstub.c .SYMBOLIC
 	$(CC286) $(CFLAGS2) wstub
 	move wstub.exe C:\watcom\binw
 	del wstub.obj
-	del greed.exe
+	del $(EXE).exe
 	del *.err
 
 clean: .SYMBOLIC
 	del *.err
 	del *.lst
 	del *.map
-	del *.exe
 	del *.obj
+	del ..\*.swp
+
+realclean: .SYMBOLIC
+	del *.err
+	del *.lst
+	del *.map
+	del *.obj
+	del *.exe
 	del ..\*.swp

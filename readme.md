@@ -1,5 +1,9 @@
 In Pursuit of Greed
+Developer by Channel 7/Mind Shear
+Published by Softdisk
 Based on the Raven Engine by id Software
 
-Run makeblo.bat to rebuild your greed.blo or the game will
-eventually bomb out with some missing assets!
+Use original greed.blo from registered copy or experience pain
+with missing files!
+
+Tested building with Watcom v11.0c and TASM v4.1
