@@ -197,7 +197,7 @@ char *charinfo[5][27]=  // character profiles
 /**** VARIABLES ****/
 
 byte    colors[768];
-boolean nointro, nextchar, nomovies;
+boolean nointro, nextchar, nomovies, win9x;
 extern  SoundCard SC;
 extern  boolean redo;
 int     cdr_drivenum;
@@ -906,7 +906,11 @@ void LoadData(void)
 		SC.vrhelmet = 0;
 	}
 	if (SC.vrhelmet==1)
+	{
+		if (win9x)
+			MS_Error("Error: SimulEyes VR not supported under Windows 9x!\n");
 		printf("VRHelmet: SimulEyes VR\n");
+	}
 
 	INT_Setup();
 	checkexit();
@@ -983,6 +987,24 @@ void CheckFreeMem(void)
 	}
 }
 
+static void Sys_DetectWin9x (void) /* FS: From Quake 1 */
+{
+	union REGS r;
+
+	r.w.ax = 0x160a; /* Get Windows Version */
+	int386(0x2f, &r, &r);
+
+	if (r.w.ax || r.h.bh < 4) /* Not windows or earlier than Win95 */
+	{
+		win9x = 0;
+	}
+	else
+	{
+		win9x = 1;
+		printf("Warning! Microsoft Windows 9x detected.\n");
+	}
+}
+
 void main(int argc, char *argv[])
 {
 	my_argc=argc;
@@ -993,6 +1015,7 @@ void main(int argc, char *argv[])
 #else
 	printf("\nIn Pursuit of Greed (v%s)\n\n",VERSION);
 #endif
+	Sys_DetectWin9x();
 	CheckFreeMem();
 	LoadData();
 restart:
