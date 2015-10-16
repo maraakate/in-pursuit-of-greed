@@ -3495,7 +3495,7 @@ void RunBrief(void)
    memcpy(screen,vrscr,64000);
    }
  memcpy(viewbuffer,screen,64000);
- MissionBriefing(player.map);
+ MissionBriefing(player.map, true);
  INT_TimerHook(PlayerCommand);
  memcpy(screen,viewbuffer,64000);
  activatebrief=false;

@@ -1731,7 +1731,7 @@ void newmap(int map,int activate)
  else
   StopMusic();
  if (activate==1)
-  MissionBriefing(map);
+  MissionBriefing(map, false);
  resetengine();
  lump=CA_GetNamedNum("map") + map + 1;
 #ifdef DEMO
@@ -1992,14 +1992,16 @@ void respawnplayer(void)
 void PlayerCommand(void);
 
 
-void MissionBriefing(int map)
+void MissionBriefing(int map, boolean inGame)
 {
  int pprimaries, psecondaries, i, tprimaries, tsecondaries, oldtimecount;
  char str[255], name[64];
  byte *scr;
 
- if (netmode) return;
- if (MS_CheckParm("nointro")) return;
+ if (netmode)
+	 return;
+ if (MS_CheckParm("nointro") && !inGame) /* FS: Allow F5 presses to work with nointro parms */
+	 return;
 
  scr=(byte *)malloc(64000);
  if (scr==NULL)

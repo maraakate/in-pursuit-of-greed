@@ -604,7 +604,7 @@ void       ResetScalePostWidth (int NewWindowWidth);
 void       addscore(int n);
 void       newmap(int map,int activate);
 void       respawnplayer(void);
-void       MissionBriefing(int map);
+void       MissionBriefing(int map, boolean inGame);
 
 /* Sprites */
 
