@@ -48,6 +48,7 @@ extern SoundCard SC;
 /**** FUNCTIONS ****/
 
 void r_publicstub2(void);
+void (*actionhook)(void);
 
 void RF_PreloadGraphics(void)
 {

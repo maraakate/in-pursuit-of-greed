@@ -1569,10 +1569,11 @@ boolean Thrust(int angle,fixed_t speed)
 
 void ControlMovement (void)
 {
-	fixed_t    modifiedSpeed;
-	int        modifiedTurn, modifiedMoveUnit, modifiedturnunit, n;
-	fixed_t    floorz, fz, xl, yl, xh, yh, maxz;
-	int        maxx, maxy, mapspot;
+	fixed_t		modifiedSpeed;
+	int			modifiedTurn, modifiedMoveUnit, modifiedturnunit, n;
+	fixed_t		floorz, fz, xl, yl, xh, yh, maxz;
+	int			maxx, maxy, mapspot;
+	int			strafmul;
 
 	if (Warping)
 	{
@@ -1917,17 +1918,19 @@ void ControlMovement (void)
 	/* check run/slow keys */
 	if (in_button[bt_run] || SC.autorun)
 	{
-		modifiedSpeed=(PLAYERMOVESPEED)*6 + player.runmod;
-		modifiedTurn=playerturnspeed*2.5;
+		modifiedSpeed=(int)((PLAYERMOVESPEED)*6 + player.runmod);
+		modifiedTurn=(int)(playerturnspeed*2.5);
 		modifiedMoveUnit=MOVEUNIT*2;
-		modifiedturnunit=turnunit;
+		modifiedturnunit=turnunit*2; /* FS: No friction on turning around because it's weird for circle strafing */
+		strafmul = 1;
 	}
 	else
 	{
-		modifiedSpeed=(PLAYERMOVESPEED)*3.5 + player.walkmod;
-		modifiedTurn=playerturnspeed;
+		modifiedSpeed=(int)((PLAYERMOVESPEED)*3.5 + player.walkmod);
+		modifiedTurn=(int)(playerturnspeed*1.5);
 		modifiedMoveUnit=MOVEUNIT;
 		modifiedturnunit=turnunit*2;
+		strafmul = 8;
 	}
 
 	floorz=RF_GetFloorZ(player.x,player.y)+player.height;
@@ -1940,39 +1943,101 @@ void ControlMovement (void)
 	/* check strafe */
 	if ((in_button[bt_straf] || in_button[bt_slideleft] || in_button[bt_slideright]) && !netmsgstatus)
 	{
-		if (in_button[bt_west] || in_button[bt_slideleft])
+		if (in_button[bt_slideleft] || in_button[bt_west])
 		{
 			strafrate-=modifiedMoveUnit;
 
 			if (strafrate<-modifiedSpeed)
 				strafrate+=modifiedMoveUnit;
-			if (in_button[bt_east])
-			{
-				player.angle-=strafrate;
-			}
-			else if (in_button[bt_west])
-			{
-				player.angle+=strafrate;
-			}
 
+			if (in_button[bt_slideleft])
+			{
+				if (in_button[bt_east])
+				{
+					turnrate-=modifiedturnunit;
+
+					if (turnrate<-modifiedTurn)
+						turnrate=-modifiedTurn;
+					player.angle+=turnrate;
+				}
+				else if (in_button[bt_west])
+				{
+					turnrate+=modifiedturnunit;
+
+					if (turnrate>modifiedTurn)
+						turnrate=modifiedTurn;
+
+					player.angle+=turnrate;
+				}
+				else
+				{
+					if (turnrate<0)
+					{
+						turnrate+=modifiedturnunit;
+
+						if (turnrate>0)
+							turnrate=0;
+					}
+					else if (turnrate>0)
+					{
+						turnrate-=modifiedturnunit;
+
+						if (turnrate<0)
+							turnrate=0;
+					}
+
+					player.angle+=turnrate;
+				}
+			}
 		}
-		if (in_button[bt_east] || in_button[bt_slideright])
+		if (in_button[bt_slideright] || in_button[bt_east])
 		{
 			strafrate+=modifiedMoveUnit;
 
 			if (strafrate>modifiedSpeed)
 				strafrate-=modifiedMoveUnit;
-			if (in_button[bt_east])
-			{
-				player.angle+=strafrate;
-			}
-			else if (in_button[bt_west])
-			{
-				player.angle-=strafrate;
-			}
 
+			if (in_button[bt_slideright])
+			{
+				if (in_button[bt_east])
+				{
+					turnrate-=modifiedturnunit;
+
+					if (turnrate<-modifiedTurn)
+						turnrate=-modifiedTurn;
+					player.angle+=turnrate;
+				}
+				else if (in_button[bt_west])
+				{
+					turnrate+=modifiedturnunit;
+
+					if (turnrate>modifiedTurn)
+						turnrate=modifiedTurn;
+
+					player.angle+=turnrate;
+				}
+				else
+				{
+					if (turnrate<0)
+					{
+						turnrate+=modifiedturnunit;
+
+						if (turnrate>0)
+							turnrate=0;
+					}
+					else if (turnrate>0)
+					{
+						turnrate-=modifiedturnunit;
+
+						if (turnrate<0)
+							turnrate=0;
+					}
+
+					player.angle+=turnrate;
+				}
+			}
 		}
-		else if (!in_button[bt_west] && !in_button[bt_slideleft])
+		else
 		{
 			if (strafrate<0)
 				strafrate+=MOVEUNIT;
@@ -1980,27 +2045,10 @@ void ControlMovement (void)
 				strafrate-=MOVEUNIT;
 		}
 
-		player.angle&=ANGLES;
+		if (in_button[bt_slideleft] || in_button[bt_slideright])
+			player.angle&=ANGLES;
 	}
-
-	if (strafrate<0)
-	{
-		if (!Thrust(player.angle+NORTH,-strafrate))
- 		{
-//			moverate=0;
-//			strafrate=0;
-		}
-	}
-	else if (strafrate>0)
-	{
-		if (!Thrust(player.angle+SOUTH,strafrate))
-		{
-//			moverate=0;
-//			strafrate=0;
-		}
-	}
-
-	// else
+	else
 	{
 		if (strafrate<0)
 			strafrate+=MOVEUNIT;
@@ -2046,6 +2094,23 @@ void ControlMovement (void)
 		}
 
 		player.angle&=ANGLES;
+	}
+
+	if (strafrate<0)
+	{
+		if (!Thrust(player.angle+NORTH,-strafrate))
+		{
+			moverate=0;
+			strafrate=0;
+		}
+	}
+	else if (strafrate>0)
+	{
+		if (!Thrust(player.angle+SOUTH,strafrate))
+		{
+			moverate=0;
+			strafrate=0;
+		}
 	}
 
 	/* forward/backwards move */
