@@ -206,6 +206,8 @@ int		cfgVrhelmet;
 
 /**** FUNCTIONS ****/
 
+void DoIntroMenu(void);
+
 void loadscreen(char *s)
 {
 	byte *l;

@@ -179,4 +179,4 @@ void dStopTimer(void)
 
 void timerstub2(void)
 {
- }
+}

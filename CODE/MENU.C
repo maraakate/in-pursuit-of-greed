@@ -356,7 +356,7 @@ void ShowMenuSliders(int value,int range)
  }
 
 
-SaveDirectory()
+void SaveDirectory(void)
 {
  FILE *f;
 
@@ -377,8 +377,7 @@ SaveDirectory()
  fclose(f);
  }
 
-
-InitSaveDir()
+void InitSaveDir(void)
 {
  int  i;
 
@@ -688,7 +687,7 @@ void ShowMenuLevel(int level)
  }
 
 
-GetSavedName(int menucursor)
+void GetSavedName(int menucursor)
 {
  boolean done;
  int     cursor, i;

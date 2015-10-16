@@ -172,7 +172,7 @@ void fli_linecompression(void)
 }
 
 /* process each frame, chunk by chunk */
-fli_readframe(FILE *f)
+void fli_readframe(FILE *f)
 {
 	chunktype chunk;
 	frameheader frame;

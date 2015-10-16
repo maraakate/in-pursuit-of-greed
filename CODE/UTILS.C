@@ -503,7 +503,7 @@ void LoadNewMap(int lump)
 
 void loadweapon(int n)
 {
- static weaponlump=0, numlumps=0;
+ static int weaponlump=0, numlumps=0;
  int i;
 
  if (weaponlump)
