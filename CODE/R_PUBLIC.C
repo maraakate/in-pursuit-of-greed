@@ -137,10 +137,10 @@ void InitTables(void)
    ivalue=1/value;
    value=rint(value*FRACUNIT);
    ivalue=rint(ivalue*FRACUNIT);
-   tangents[TANANGLES + i]=-value;
-   tangents[TANANGLES + TANANGLES - 1 - i]=-ivalue;
-   tangents[i]=ivalue;
-   tangents[TANANGLES - 1 - i]=value;
+   tangents[TANANGLES + i]=(int)(-value);
+   tangents[TANANGLES + TANANGLES - 1 - i]=(int)(-ivalue);
+   tangents[i]=(int)(ivalue);
+   tangents[TANANGLES - 1 - i]=(int)(value);
    }
  // high precision sin / cos for distance calculations
  for (i=0; i<TANANGLES; i++)
@@ -519,8 +519,10 @@ void SetViewSize(int width, int height)
  CENTERY=height/2;
  SCALE=(width/2)<<FRACBITS;
  ISCALE=FRACUNIT/(width/2);
+
  for (i=0;i<height;i++)
-  viewylookup[i]=viewbuffer+i*width;
+  viewylookup[i] = viewbuffer + i * width;
+
 // slopes for rows and collumns of screen pixels
 // slightly biased to account for the truncation in coordinates
  for(i=0;i<=width;i++)

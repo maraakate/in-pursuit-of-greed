@@ -117,7 +117,7 @@ void InsertionSort(unsigned *data,unsigned count)
  int      i, j;
  unsigned t;
 
- for (i=1;i<count;i++)
+ for (i=1;i<(int)count;i++)
   {
    if (data[i]>data[i-1])
     {

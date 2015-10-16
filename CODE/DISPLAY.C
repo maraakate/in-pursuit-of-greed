@@ -1159,7 +1159,7 @@ void displaybodycount2(void)
    FN_RawPrint(str1);
    oldscore=player.score;
    }
- if (player.levelscore!=oldlevelscore)
+ if (player.levelscore!=(int)oldlevelscore)
   {
    font=font2;
    printx=104;

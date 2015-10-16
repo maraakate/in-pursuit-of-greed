@@ -254,7 +254,8 @@ void RenderTileWalls(entry_t *e)
    x2=p2->px-1>xcliph?xcliph : p2->px-1;
    if (x1<=x2)
     {      // totally clipped off side
-     if (walltype) DrawWall(x1,x2);
+     if (walltype) 
+		 DrawWall(x1,x2);
      DrawSteps(x1,x2);
      }
    if (walltype==0 || (wallflags&F_TRANSPARENT))

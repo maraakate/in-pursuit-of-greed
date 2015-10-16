@@ -1044,7 +1044,7 @@ int GetFireAngle(fixed_t sz,int x1,int y1,fixed_t px,fixed_t py,fixed_t pz)
    if (z>=MAXAUTO) return 0;
    x=(msprite->x-px)>>(FRACBITS+2);
    y=(msprite->y-py)>>(FRACBITS+2);
-   d=sqrt(x*x + y*y);
+   d=(int)sqrt(x*x + y*y);
    if (d>=MAXAUTO || autoangle2[d][z]==-1) return 0;
    return -autoangle2[d][z];
    }
@@ -1054,7 +1054,7 @@ int GetFireAngle(fixed_t sz,int x1,int y1,fixed_t px,fixed_t py,fixed_t pz)
    if (z>=MAXAUTO) return 0;
    x=(msprite->x-px)>>(FRACBITS+2);
    y=(msprite->y-py)>>(FRACBITS+2);
-   d=sqrt(x*x + y*y);
+   d=(int)sqrt(x*x + y*y);
    if (d>=MAXAUTO || autoangle2[d][z]==-1) return 0;
    return autoangle2[d][z];
    }

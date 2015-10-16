@@ -492,7 +492,7 @@ void RenderSprites()
      else picnum+=((viewangle - sprite->angle+WEST+DEGREE45)>>8)&3;
      }
 
-   if ((sprite->animation) && (rtimecount>=sprite->animationTime))
+   if ((sprite->animation) && (rtimecount>=(int)sprite->animationTime))
     {
      animationGraphic = (sprite->animation & ANIM_CG_MASK) >> 1;
      animationMax = (sprite->animation & ANIM_MG_MASK) >> 5;

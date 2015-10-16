@@ -77,7 +77,8 @@ void *CA_LoadFile(char *name)
 void CA_InitFile(char *filename)
 /* initialize link file */
 {
- unsigned size, i;
+ unsigned size;
+ long i;
 
  if (cachehandle) // already open, must shut down
   {
