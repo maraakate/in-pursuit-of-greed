@@ -99,8 +99,8 @@
 #define SC_Z                    0x2c
 #define SC_MINUS                0x0c
 #define SC_PLUS                 0x0d
-#define NUMBUTTONS              19
 
+#define NUMBUTTONS              19
 #define bt_north                0
 #define bt_east                 1
 #define bt_south                2
@@ -120,7 +120,6 @@
 #define bt_invleft              16
 #define bt_invright             17
 #define bt_motionsensor			18
-
 
 /**** VARIABLES ****/
 

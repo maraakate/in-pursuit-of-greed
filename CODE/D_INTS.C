@@ -58,6 +58,7 @@ boolean mouseinstalled, joyinstalled;
 int     in_button[NUMBUTTONS];          // frames the button has been down
 byte    lastscan;
 char    lastascii;
+boolean novert = false;
 
 /* mouse data */
 short mdx, mdy, b1, b2;
@@ -213,6 +214,7 @@ void INT_ReadControls(void)
 
 	if (mouseinstalled)
 	{
+#if 0
 		if (mdx>=MOUSESENSE)
 		{
  		    in_button[bt_east]=2;
@@ -223,6 +225,7 @@ void INT_ReadControls(void)
 			in_button[bt_west]=2;
 			mdx+=MOUSESENSE;
 		}
+#endif
 		if (mdy>=MOUSESENSE)
 		{
 			in_button[bt_south]=2;
@@ -452,50 +455,60 @@ void J_Init(void)
 
 /*============================================================================*/
 
+extern void MouseMovement(void);
+
 void UpdateMouse(void)
 {
- union REGS r;
- static int count=0;
+	union REGS r;
+	static int count=0;
 
- if (mouseinstalled)
-  {
-   r.w.ax=0x0B;
-   int386(MOUSEINT,&r,&r);
+	if (mouseinstalled)
+	{
+		r.w.ax=0x0B;
+		int386(MOUSEINT,&r,&r);
 
-   if (r.w.cx==0 && r.w.dx==0)
-    {
-     ++count;
-     if (count==45)
-      {
-       mdx=0;
-       mdy=0;
-       }
-     }
-   else
-    count=0;
-   mdx+=r.w.cx;
-   mdy+=r.w.dx;
-   r.w.ax=0x03;
-   r.w.bx=7;
-   int386(MOUSEINT,&r,&r);
-   b1=r.w.bx&1;
-   b2=r.w.bx&2;
-   }
+		if (r.w.dx==0)
+		{
+			++count;
+			if (count>=45) /* FS: FIXME: This is CPU dependant */
+			{
+				mdy=0;
+			}
+		}
+		else
+		{
+			count=0;
+		}
+
+		mdx=(short)r.w.cx;
+
+		if(!novert)
+			mdy+=(short)r.w.dx;
+
+		if((mdx < 0 || mdx > 0))
+			MouseMovement();
+
+		r.w.ax=0x03;
+		r.w.bx=7;
+		int386(MOUSEINT,&r,&r);
+		b1=r.w.bx&1;
+		b2=r.w.bx&2;
+	}
  }
 
 
 int MouseGetClick(short *x,short *y)
 {
- union REGS r;
+	union REGS r;
 
- if (!mouseinstalled) return false;
- r.w.ax=0x06;
- r.w.bx=0;
- int386(MOUSEINT,&r,&r);
- *x=r.w.cx>>1;
- *y=r.w.dx;
- return r.w.bx&1;
- }
+	if (!mouseinstalled) return false;
+	r.w.ax=0x06;
+	r.w.bx=0;
+	int386(MOUSEINT,&r,&r);
+	*x=r.w.cx>>1;
+	*y=r.w.dx;
+	return r.w.bx&1;
+}
 
 
 void _loadds far MouseMove(int x,int y)
@@ -573,56 +586,62 @@ void ResetMouse(void)
 
 void M_Init(void)
 {
- union REGS   r;
- struct SREGS s;
- int lump;
+	union REGS   r;
+	struct SREGS s;
+	int lump;
 
- if (!SC.mouse) return;
- printf("Mouse: ");
- segread(&s);
- r.w.ax=0x00;
- int386(MOUSEINT,&r,&r);
- if (r.w.ax==0xFFFF)
-  {
-   mouseinstalled=true;
-   printf("Found\n");
-   }
- else
-  {
-   mouseinstalled=false;
-   printf("Mouse Not Found\n");
-   return;
-   }
- busy=0;
- r.w.ax=0x600;               /* DPMI Lock Linear Region */
- r.w.bx=FP_SEG(MouseMove);   /* Linear address in BX:CX */
- r.w.cx=FP_OFF(MouseMove);
- r.w.si=0;                   /* Length in SI:DI */
- r.w.di=512;
- int386(0x31,&r,&r);
- r.x.ecx=1;
- s.es=FP_SEG(MouseMove);
- s.ds=0;
- r.x.edx=FP_OFF(MouseMove);
- r.x.eax=0x0C;
- int386x(MOUSEINT,&r,&r,&s);
- lock_region(fore,256);
- lock_region(back,256);
- lock_region(ylookup,sizeof(ylookup));
- lump=CA_GetNamedNum("MCURSOR");
- lseek(cachehandle,infotable[lump].filepos+8,SEEK_SET);
- read(cachehandle,fore,MOUSESIZE*MOUSESIZE);
- }
+	if (!SC.mouse)
+		return;
 
+	printf("Mouse: ");
+	segread(&s);
+	r.w.ax=0x00;
+	int386(MOUSEINT,&r,&r);
+
+	if (r.w.ax==0xFFFF)
+	{
+		mouseinstalled=true;
+		printf("Found\n");
+
+	}
+	else
+	{
+		mouseinstalled=false;
+		printf("Mouse Not Found\n");
+		return;
+	}
+
+	if(MS_CheckParm("novert"))
+		novert = true;
+
+	busy=0;
+	r.w.ax=0x600;               /* DPMI Lock Linear Region */
+	r.w.bx=FP_SEG(MouseMove);   /* Linear address in BX:CX */
+	r.w.cx=FP_OFF(MouseMove);
+	r.w.si=0;                   /* Length in SI:DI */
+	r.w.di=512;
+	int386(0x31,&r,&r);
+	r.x.ecx=1;
+	s.es=FP_SEG(MouseMove);
+	s.ds=0;
+	r.x.edx=FP_OFF(MouseMove);
+	r.x.eax=0x0C;
+	int386x(MOUSEINT,&r,&r,&s);
+	lock_region(fore,256);
+	lock_region(back,256);
+	lock_region(ylookup,sizeof(ylookup));
+	lump=CA_GetNamedNum("MCURSOR");
+	lseek(cachehandle,infotable[lump].filepos+8,SEEK_SET);
+	read(cachehandle,fore,MOUSESIZE*MOUSESIZE);
+}
 
 void M_Shutdown(void)
 {
- union REGS r;
+	union REGS r;
 
- r.w.ax=0x00;
- int386(MOUSEINT,&r,&r);
- }
-
+	r.w.ax=0x00;
+	int386(MOUSEINT,&r,&r);
+}
 
 /***************************************************************************/
 

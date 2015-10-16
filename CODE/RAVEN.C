@@ -1567,6 +1567,17 @@ boolean Thrust(int angle,fixed_t speed)
 	return result;
 }
 
+void MouseMovement (void)
+{
+	extern int mdx, mdy;
+
+	if (mdx > 0)
+	{
+		player.angle-=mdx;
+		player.angle&=ANGLES;
+	}
+}
+
 void ControlMovement (void)
 {
 	fixed_t		modifiedSpeed;
@@ -1990,6 +2001,7 @@ void ControlMovement (void)
 				}
 			}
 		}
+
 		if (in_button[bt_slideright] || in_button[bt_east])
 		{
 			strafrate+=modifiedMoveUnit;
@@ -2037,6 +2049,7 @@ void ControlMovement (void)
 				}
 			}
 		}
+/*
 		else
 		{
 			if (strafrate<0)
@@ -2044,7 +2057,7 @@ void ControlMovement (void)
 			else if (strafrate>0)
 				strafrate-=MOVEUNIT;
 		}
-
+*/
 		if (in_button[bt_slideleft] || in_button[bt_slideright])
 			player.angle&=ANGLES;
 	}
