@@ -8,6 +8,7 @@
 *.tr
 *.map
 *.bak
+*.lst
 *.lnk
 *.wad
 *.dsg
