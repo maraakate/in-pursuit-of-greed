@@ -715,8 +715,8 @@ void intro(void)
 
 	VI_FillPalette(0,0,0);
 
-	quitgame=0;
-	gameloaded=0;
+	quitgame=false;
+	gameloaded=false;
 
 #ifdef DEMO
 	DemoIntro();
@@ -725,7 +725,7 @@ void intro(void)
 		MainIntro();
 #endif
 
-	redo=0;
+	redo=false;
 
 	VI_FillPalette(0,0,0);
 	activatemenu=false;
@@ -1019,13 +1019,16 @@ void main(int argc, char *argv[])
 	CheckFreeMem();
 	LoadData();
 restart:
-	if (nointro)
+	if (nointro == true)
 	{
 		redo=false;
 		VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
 		if (netmode)
+		{
 			newplayer(SC.netmap,0,SC.netdifficulty);
+		}
 		else
+		{
 #ifdef GAME1
 			newplayer(0,0,2);
 #elif defined(GAME2)
@@ -1035,6 +1038,7 @@ restart:
 #else
 			newplayer(0,0,2);
 #endif
+		}
 		maingame();
 	}
 	else
@@ -1045,7 +1049,7 @@ restart:
 	if (!quitgame)
 	{
 		maingame();
-		if (redo)
+		if (redo == true)
 			goto restart;
 	}
 	else
