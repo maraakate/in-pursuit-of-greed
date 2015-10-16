@@ -6,4 +6,4 @@ Based on the Raven Engine by id Software
 Use original greed.blo from registered copy or experience pain
 with missing files!
 
-Tested building with Watcom v11.0c and TASM v4.1
+Tested building with Watcom v11.0c, OpenWatcom v1.90 and TASM v4.1.
