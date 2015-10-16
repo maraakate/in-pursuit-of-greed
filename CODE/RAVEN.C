@@ -3806,346 +3806,402 @@ void HelmetBlit(void)
 
 void PlayLoop (void)
 {
- if (netmode) NetWaitStart();
-  else timecount=0;
+	boolean viewHack;
+
+	if (netmode)
+		NetWaitStart();
+	else
+		timecount=0;
 
 #ifdef HELMETDEBUG
- player.angle=NORTH;
- HelmetBlit();
- player.angle=EAST;
- HelmetBlit();
- player.angle=SOUTH;
- HelmetBlit();
- player.angle=WEST;
- HelmetBlit();
+	player.angle=NORTH;
+	HelmetBlit();
+	player.angle=EAST;
+	HelmetBlit();
+	player.angle=SOUTH;
+	HelmetBlit();
+	player.angle=WEST;
+	HelmetBlit();
 #endif
 
- while (!quitgame)
-  {
-   if (fliplayed)
-    {
-     if (deadrestart)
-      {
-       memset(screen,0,64000);
+	while (!quitgame)
+	{
+		if (fliplayed)
+		{
+			if (deadrestart)
+			{
+				memset(screen,0,64000);
 
-       if (SC.vrhelmet==1)
-    {
-     SVRDosSetImage(LEFT,0,0,320,200,screen);
-     SVRDosSetImage(RIGHT,0,0,320,200,screen);
-     VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
-     VI_SetColor(255,63,63,63);
-     SVRDosSetBlackCode(0);
-     SVRDosSetWhiteCode(255);
-     }
-       else
-    VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
+				if (SC.vrhelmet==1)
+				{
+					SVRDosSetImage(LEFT,0,0,320,200,screen);
+					SVRDosSetImage(RIGHT,0,0,320,200,screen);
+					VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
+					VI_SetColor(255,63,63,63);
+					SVRDosSetBlackCode(0);
+					SVRDosSetWhiteCode(255);
+				}
+				else
+					VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
 
-       startover(2);
-       }
-     continue;
-     }
-   if (netmode) NetGetData();
-   if (toggleautorun)
-    {
-     SC.autorun^=1;
-     if (SC.autorun) writemsg("Auto-Run On");
-      else writemsg("Auto-Run Off");
-     toggleautorun=false;
-     }
-   if (toggleautotarget)
-    {
-     autotarget^=1;
-     if (autotarget)
-      writemsg("Auto-Target On");
-     else
-      writemsg("Auto-Target Off");
-     toggleautotarget=false;
-     }
-   if (goiright)
-    {
-     inventoryright();
-     goiright=false;
-     }
-   if (goileft)
-    {
-     inventoryleft();
-     goileft=false;
-     }
-   if (useitem)
-    {
-     useinventory();
-     useitem=false;
-     }
-   if (checktrigger)
-    {
-     checktrigger=false;
-     CheckHere(true,player.x,player.y,player.angle);
-     if (fliplayed)
-      continue;
-     }
-   if (warpjammer) JamWarps();
-   if (netmode) NetGetData();
-   if (falldamage)
-    { // just makes a grunt sound
-     SoundEffect(SN_HIT0+player.chartype,15,player.x,player.y);
-     if (netmode) NetSoundEffect(SN_HIT0+player.chartype,15,player.x,player.y);
-     falldamage=0;
-     }
+				startover(2);
+			}
+			continue;
+		}
 
-   if (player.levelscore==0 && !exitexists && !netmode &&
-    ((primaries[0]!=-1 && player.primaries[0]==pcount[0]) || primaries[0]==-1) &&
-    ((primaries[2]!=-1 && player.primaries[1]==pcount[1]) || primaries[2]==-1))
-    PrepareNexus();
+		if (netmode)
+			NetGetData();
 
-   if (ExitLevel)
-    {
-     EndLevel();
+		if(!viewHack) /* FS: HACK HACK HACK: Fix the viewsize immediately upon entering the gameworld */
+		{
+			while (currentViewSize<SC.screensize)
+				ChangeViewSize(true);
+			while (currentViewSize>SC.screensize)
+				ChangeViewSize(false);
+			viewHack = true;
+		}
+
+		if (toggleautorun)
+		{
+			SC.autorun^=1;
+			if (SC.autorun)
+				writemsg("Auto-Run On");
+			else
+				writemsg("Auto-Run Off");
+			toggleautorun=false;
+		}
+		if (toggleautotarget)
+		{
+			autotarget^=1;
+			if (autotarget)
+				writemsg("Auto-Target On");
+			else
+				writemsg("Auto-Target Off");
+			toggleautotarget=false;
+		}
+		if (goiright)
+		{
+			inventoryright();
+			goiright=false;
+		}
+		if (goileft)
+		{
+			inventoryleft();
+			goileft=false;
+		}
+		if (useitem)
+		{
+			useinventory();
+			useitem=false;
+		}
+		if (checktrigger)
+		{
+			checktrigger=false;
+			CheckHere(true,player.x,player.y,player.angle);
+			if (fliplayed)
+				continue;
+		}
+		if (warpjammer)
+			JamWarps();
+		if (netmode)
+			NetGetData();
+		if (falldamage)
+		{
+			// just makes a grunt sound
+			SoundEffect(SN_HIT0+player.chartype,15,player.x,player.y);
+			if (netmode)
+				NetSoundEffect(SN_HIT0+player.chartype,15,player.x,player.y);
+			falldamage=0;
+		}
+
+		if (player.levelscore==0 && !exitexists && !netmode &&
+			((primaries[0]!=-1 && player.primaries[0]==pcount[0]) || primaries[0]==-1) &&
+			((primaries[2]!=-1 && player.primaries[1]==pcount[1]) || primaries[2]==-1))
+				PrepareNexus();
+
+		if (ExitLevel)
+		{
+			EndLevel();
 #ifdef DEMO
-     if (player.map>=3)
-      {
-       quitgame=true;
-       return;
-       }
+			if (player.map>=3)
+			{
+				quitgame=true;
+				return;
+			}
 #elif defined(GAME1)
-     if (player.map>=8)
-      {
-       quitgame=true;
-       return;
-       }
+			if (player.map>=8)
+			{
+				quitgame=true;
+				return;
+			}
 #elif defined(GAME2)
-     if (player.map>=16)
-      {
-       quitgame=true;
-       return;
-       }
+			if (player.map>=16)
+			{
+				quitgame=true;
+				return;
+			}
 #else
-     if (player.map>=22)
-      {
-       quitgame=true;
-       return;
-       }
+			if (player.map>=22)
+			{
+				quitgame=true;
+				return;
+			}
 #endif
-     }
+		}
 
-   if (netmode) NetGetData();
+		if (netmode)
+			NetGetData();
 
-   if (timecount>specialeffecttime)
-    {
-     specialeffect=0;
-     specialeffecttime=0x7FFFFFFF;
-     }
-   if (firegrenade)
-    {
-     SpawnSprite(S_GRENADE,player.x,player.y,player.z,player.height-(50<<FRACBITS),player.angle,(-player.scrollmin)&ANGLES,true,playernum);
-     SoundEffect(SN_GRENADE,0,player.x,player.y);
-     if (netmode) NetSoundEffect(SN_GRENADE,0,player.x,player.y);
-     --player.inventory[2];
-     firegrenade=false;
-     }
+		if (timecount>specialeffecttime)
+		{
+			specialeffect=0;
+			specialeffecttime=0x7FFFFFFF;
+		}
+		if (firegrenade)
+		{
+			SpawnSprite(S_GRENADE,player.x,player.y,player.z,player.height-(50<<FRACBITS),player.angle,(-player.scrollmin)&ANGLES,true,playernum);
+			SoundEffect(SN_GRENADE,0,player.x,player.y);
+			if (netmode)
+				NetSoundEffect(SN_GRENADE,0,player.x,player.y);
+			--player.inventory[2];
+			firegrenade=false;
+		}
 
-   if (netmode) NetGetData();
+		if (netmode)
+			NetGetData();
 
-   if (Warping) WarpAnim();
+		if (Warping)
+			WarpAnim();
 
-   if (netmode) NetGetData();
+		if (netmode)
+			NetGetData();
 
-/* check special code flag */
-   if (specialcode) Special_Code(secretbuf);
+		/* check special code flag */
+		if (specialcode)
+			Special_Code(secretbuf);
 
-/* update sprite movement */
-   TimeUpdate();
+		/* update sprite movement */
+		TimeUpdate();
 
-/* update wallanimation */
-   if (timecount>=wallanimationtime)
-    {
-     wallanimcount++;
-     switch (wallanimcount%3)
-      {
-       case 0:
-    flattranslation[57]=58;
-    flattranslation[58]=59;
-    flattranslation[59]=57;
-    flattranslation[217]=218;
-    flattranslation[218]=219;
-    flattranslation[219]=217;
-    walltranslation[228]=229;
-    walltranslation[229]=230;
-    walltranslation[230]=228;
-    break;
-       case 1:
-    flattranslation[57]=59;
-    flattranslation[58]=57;
-    flattranslation[59]=58;
-    flattranslation[217]=219;
-    flattranslation[218]=217;
-    flattranslation[219]=218;
-    walltranslation[228]=230;
-    walltranslation[229]=228;
-    walltranslation[230]=229;
-    break;
-       case 2:
-    flattranslation[57]=57;
-    flattranslation[58]=58;
-    flattranslation[59]=59;
-    flattranslation[217]=217;
-    flattranslation[218]=218;
-    flattranslation[219]=219;
-    walltranslation[228]=228;
-    walltranslation[229]=229;
-    walltranslation[230]=230;
-    break;
-       }
-     wallanimationtime=timecount+12;
-     if (netmode)
-      NetGetData();
-     if (floorflags[player.mapspot]&F_DAMAGE && player.z==RF_GetFloorZ(player.x,player.y)+player.height)
-      hurt(30);
-     }
+		/* update wallanimation */
+		if (timecount>=wallanimationtime)
+		{
+			wallanimcount++;
+			switch (wallanimcount%3)
+			{
+			case 0:
+				flattranslation[57]=58;
+				flattranslation[58]=59;
+				flattranslation[59]=57;
+				flattranslation[217]=218;
+				flattranslation[218]=219;
+				flattranslation[219]=217;
+				walltranslation[228]=229;
+				walltranslation[229]=230;
+				walltranslation[230]=228;
+				break;
+			case 1:
+				flattranslation[57]=59;
+				flattranslation[58]=57;
+				flattranslation[59]=58;
+				flattranslation[217]=219;
+				flattranslation[218]=217;
+				flattranslation[219]=218;
+				walltranslation[228]=230;
+				walltranslation[229]=228;
+				walltranslation[230]=229;
+				break;
+			case 2:
+				flattranslation[57]=57;
+				flattranslation[58]=58;
+				flattranslation[59]=59;
+				flattranslation[217]=217;
+				flattranslation[218]=218;
+				flattranslation[219]=219;
+				walltranslation[228]=228;
+				walltranslation[229]=229;
+				walltranslation[230]=230;
+				break;
+			}
+			wallanimationtime=timecount+12;
+			if (netmode)
+				NetGetData();
+			if (floorflags[player.mapspot]&F_DAMAGE && player.z==RF_GetFloorZ(player.x,player.y)+player.height)
+				hurt(30);
+		}
 
-   CheckWarps(player.x,player.y);
-   if (fliplayed)
-    continue;
+		CheckWarps(player.x,player.y);
+		if (fliplayed)
+			continue;
 
-   CheckDoors(player.x,player.y);
-   if (netmode) NetGetData();
-   if (deadrestart) startover(2);
-   if (resizeScreen) ChangeViewSize(biggerScreen);
-   if (netmode) NetGetData();
-   if (scrollview) ChangeScroll();
+		CheckDoors(player.x,player.y);
+		if (netmode)
+			NetGetData();
+		if (deadrestart)
+			startover(2);
+		if (resizeScreen)
+		{
+			printf("Resize screen\n");
+			ChangeViewSize(biggerScreen);
+		}
+		if (netmode)
+			NetGetData();
+		if (scrollview)
+			ChangeScroll();
 
-/* update sprite movement */
-   TimeUpdate();
+		/* update sprite movement */
+		TimeUpdate();
 
-/* check display toggle flags */
-   if (toggleheatmode)
-    {
-     if (heatmode) heatmode=false;
-     else
-      {
-       heatmode=true;
-       if (mapmode==2) mapmode=1;
-       }
-     toggleheatmode=false;
-     }
-   if (togglemotionmode)
-    {
-     if (motionmode) motionmode=false;
-     else
-      {
-       motionmode=true;
-       if (mapmode==2) mapmode=1;
-       }
-     togglemotionmode=false;
-     }
-   if (togglemapmode)
-    {
-     switch (mapmode)
-      {
-       case 0:
-    mapmode=1;
-    break;
-       case 1:
-    if (heatmode || motionmode) mapmode=0;
-     else mapmode=2;
-    break;
-       case 2:
-    mapmode=0;
-       }
-     togglemapmode=false;
-     }
-   if (togglegoalitem) NewGoalItem();
-   if (ToggleRearView)
-    {
-     RearViewOn^=1;
-     ToggleRearView=false;
-     RearViewDelay=timecount;
-     }
+		/* check display toggle flags */
+		if (toggleheatmode)
+		{
+			if (heatmode)
+				heatmode=false;
+			else
+			{
+				heatmode=true;
+				if (mapmode==2)
+					mapmode=1;
+			}
+			toggleheatmode=false;
+		}
+		if (togglemotionmode)
+		{
+			if (motionmode) motionmode=false;
+			else
+			{
+				motionmode=true;
+				if (mapmode==2) mapmode=1;
+			}
+			togglemotionmode=false;
+		}
+		if (togglemapmode)
+		{
+			switch (mapmode)
+			{
+			case 0:
+				mapmode=1;
+				break;
+			case 1:
+				if (heatmode || motionmode)
+					mapmode=0;
+				else
+					mapmode=2;
+				break;
+			case 2:
+				mapmode=0;
+			}
+			togglemapmode=false;
+		}
+		if (togglegoalitem)
+			NewGoalItem();
+		if (ToggleRearView)
+		{
+			RearViewOn^=1;
+			ToggleRearView=false;
+			RearViewDelay=timecount;
+		}
 
-   if (netmode) NetGetData();
+		if (netmode)
+			NetGetData();
 
-/* render the view */
-   if (RearViewOn && timecount>=RearViewDelay)
-    {
-     RearViewTime=timecount+140;
-     RearView();
-     RearViewDelay=timecount+SC.camdelay;
-     if (SC.camdelay==70)
-      RearViewOn=false;
-     }
+		/* render the view */
+		if (RearViewOn && timecount>=RearViewDelay)
+		{
+			RearViewTime=timecount+140;
+			RearView();
+			RearViewDelay=timecount+SC.camdelay;
+			if (SC.camdelay==70)
+				RearViewOn=false;
+		}
 
-   if (netmode) NetGetData();
+		if (netmode)
+			NetGetData();
 
-   scrollmin=player.scrollmin;
-   scrollmax=player.scrollmax;
+		scrollmin=player.scrollmin;
+		scrollmax=player.scrollmax;
 
-   if (SC.vrhelmet)
-    HelmetBlit();
-   else
-    {
-     UpdateView(player.x,player.y,player.z,player.angle,1);
-     RF_BlitView();
-     }
+		if (SC.vrhelmet)
+			HelmetBlit();
+		else
+		{
+			UpdateView(player.x,player.y,player.z,player.angle,1);
+			RF_BlitView();
+		}
 
-	if (SaveTheScreen) GrabTheScreen();
+		if (SaveTheScreen)
+			GrabTheScreen();
 
-	if (newsong) SelectNewSong();
+		if (newsong)
+			SelectNewSong();
 
-	if (activatemenu) RunMenu(0);
+		if (activatemenu)
+			RunMenu(0);
 
-	if (activatesave) RunMenu(3);
-	
-	if (activateload) RunMenu(2);
+		if (activatesave)
+			RunMenu(3);
 
-	if (activatehelp) RunHelp();
+		if (activateload)
+			RunMenu(2);
 
-	if (activatebrief) RunBrief();
+		if (activatehelp)
+			RunHelp();
 
-	TimeUpdate();
+		if (activatebrief)
+			RunBrief();
 
-	if (QuickExit) RunQuickExit();
+		TimeUpdate();
 
-	if (netmode) NetGetData();
+		if (QuickExit)
+			RunQuickExit();
 
-	if (paused || netpaused) RunPause();
+		if (netmode)
+			NetGetData();
 
-	++frames;
+		if (paused || netpaused)
+			RunPause();
 
-/* update sprite movement */
-   TimeUpdate();
+		++frames;
 
-/* update lights if necessary */
-   if (changelight!=0) newlights();
+		/* update sprite movement */
+		TimeUpdate();
 
-/* update weapon to be displayed */
-   while (weapmode && timecount>=weapdelay)
-    {
-     if (player.weapons[player.currentweapon]==4 || player.weapons[player.currentweapon]==18)
-      {
-       if (weapmode==1)
-    {
-     if (player.weapons[player.currentweapon]==4)
-      {
-       SoundEffect(SN_BULLET4,0,player.x,player.y);
-       if (netmode) NetSoundEffect(SN_BULLET4,0,player.x,player.y);
-       }
-     if (player.weapons[player.currentweapon]==18)
-      {
-       SoundEffect(SN_BULLET18,0,player.x,player.y);
-       if (netmode)
-        NetSoundEffect(SN_BULLET18,0,player.x,player.y);
-       }
-     }
-       weapmode=weaponstate[player.weapons[player.currentweapon]][weapmode];
-       if (weapmode==0)
-    fireweapon();
-       }
-     else
-      weapmode=weaponstate[player.weapons[player.currentweapon]][weapmode];
-     weapdelay=timecount+8;
-     }
+		/* update lights if necessary */
+		if (changelight!=0)
+			newlights();
 
-   if (netmode) NetGetData();
-   }
+		/* update weapon to be displayed */
+		while (weapmode && timecount>=weapdelay)
+		{
+			if (player.weapons[player.currentweapon]==4 || player.weapons[player.currentweapon]==18)
+			{
+				if (weapmode==1)
+				{
+					if (player.weapons[player.currentweapon]==4)
+					{
+						SoundEffect(SN_BULLET4,0,player.x,player.y);
+						if (netmode)
+							NetSoundEffect(SN_BULLET4,0,player.x,player.y);
+					}
+					if (player.weapons[player.currentweapon]==18)
+					{
+						SoundEffect(SN_BULLET18,0,player.x,player.y);
+						if (netmode)
+							NetSoundEffect(SN_BULLET18,0,player.x,player.y);
+					}
+				}
+				weapmode=weaponstate[player.weapons[player.currentweapon]][weapmode];
+				if (weapmode==0)
+					fireweapon();
+			}
+			else
+				weapmode=weaponstate[player.weapons[player.currentweapon]][weapmode];
+				weapdelay=timecount+8;
+		}
+
+		if (netmode)
+			NetGetData();
+	}
 }
 
 void ActionHook (void)
