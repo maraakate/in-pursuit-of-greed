@@ -1001,7 +1001,15 @@ restart:
 		if (netmode)
 			newplayer(SC.netmap,0,SC.netdifficulty);
 		else
+#ifdef GAME1
 			newplayer(0,0,2);
+#elif defined(GAME2)
+			newplayer(8,0,2);
+#elif defined(GAME3)
+			newplayer(16,0,2);
+#else
+			newplayer(0,0,2);
+#endif
 		maingame();
 	}
 	else

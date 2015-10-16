@@ -54,7 +54,7 @@ boolean gameloading, eventloading;
 
 int startlocations[MAXSTARTLOCATIONS][2];
 
-extern boolean redo;
+extern boolean redo, nointro;
 extern int fxtimecount;
 extern SoundCard SC;
 
@@ -1724,7 +1724,9 @@ void newmap(int map,int activate)
    }
  player.map=map;
  songmap=map;
- if ((map!=8 && map!=16) || netmode)
+ if(nointro && (map == 8 || map == 16))
+	 selectsong(songmap);
+ else if ((map!=8 && map!=16) || netmode)
   selectsong(songmap);
  else
   StopMusic();
