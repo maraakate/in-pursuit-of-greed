@@ -1,6 +1,7 @@
 @echo off
 
 if "%1"=="/?" goto usage
+if "%1"=="ALL" goto ALL
 if "%1"=="GREED1" goto GREED1
 if "%1"=="GREED2" goto GREED2
 if "%1"=="GREED3" goto GREED3
@@ -17,9 +18,25 @@ echo build-type GREED = Commercial Version
 echo build-type GREED1 = Episode 1 Registered Version
 echo build-type GREED2 = Epsiode 2 Registered Version
 echo build-type GREED3 = Episode 3 Registered Version
+echo build-type ALL = Build Commercial and Registered Versions
 echo.
 goto end
 
+:ALL
+echo.
+echo.
+echo *** Building In Pursuit of Greed executables
+echo.
+echo.
+wmake -f makefile.wat clean
+wmake -f makefile.wat EXE=GREED1 EXTERNOPT=/dGAME1
+wmake -f makefile.wat clean
+wmake -f makefile.wat EXE=GREED2 EXTERNOPT=/dGAME2
+wmake -f makefile.wat clean
+wmake -f makefile.wat EXE=GREED3 EXTERNOPT=/dGAME3
+wmake -f makefile.wat clean
+wmake -f makefile.wat EXE=GREED
+goto end
 
 :GREED1
 echo.

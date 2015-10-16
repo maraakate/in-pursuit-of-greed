@@ -2501,9 +2501,65 @@ void Special_Code(char *s)
 		enemyviewmode^=1;
 		writemsg("Enemy view toggled");
 	}
-#if !defined(DEMO) && !defined(GAME1) && !defined(GAME2) && !defined(GAME3)
+#if !defined(DEMO)
 	if (s[0]=='g' && s[1]=='o')
 	{
+#ifdef GAME1
+		if (stricmp(s,"go1")==0) newmap(0,2);
+		else if (stricmp(s,"go2")==0) newmap(1,2);
+		else if (stricmp(s,"go3")==0) newmap(2,2);
+		else if (stricmp(s,"go4")==0) newmap(3,2);
+		else if (stricmp(s,"go5")==0) newmap(4,2);
+		else if (stricmp(s,"go6")==0) newmap(5,2);
+		else if (stricmp(s,"go7")==0) newmap(6,2);
+		else if (stricmp(s,"go8")==0) newmap(7,2);
+		/* Multiplayer maps */
+		else if (stricmp(s,"go24")==0) newmap(23,2);
+		else if (stricmp(s,"go25")==0) newmap(24,2);
+		else if (stricmp(s,"go26")==0) newmap(25,2);
+		else if (stricmp(s,"go27")==0) newmap(26,2);
+		else if (stricmp(s,"go28")==0) newmap(27,2);
+		else if (stricmp(s,"go29")==0) newmap(28,2);
+		else if (stricmp(s,"go30")==0) newmap(29,2);
+		else if (stricmp(s,"go31")==0) newmap(30,2);
+		else if (stricmp(s,"go32")==0) newmap(31,2);
+#elif defined(GAME2)
+		if (stricmp(s,"go1")==0) newmap(8,2);
+		else if (stricmp(s,"go2")==0) newmap(9,2);
+		else if (stricmp(s,"go3")==0) newmap(10,2);
+		else if (stricmp(s,"go4")==0) newmap(11,2);
+		else if (stricmp(s,"go5")==0) newmap(12,2);
+		else if (stricmp(s,"go6")==0) newmap(13,2);
+		else if (stricmp(s,"go7")==0) newmap(14,2);
+		else if (stricmp(s,"go8")==0) newmap(15,2);
+		/* Multiplayer maps */
+		else if (stricmp(s,"go24")==0) newmap(23,2);
+		else if (stricmp(s,"go25")==0) newmap(24,2);
+		else if (stricmp(s,"go26")==0) newmap(25,2);
+		else if (stricmp(s,"go27")==0) newmap(26,2);
+		else if (stricmp(s,"go28")==0) newmap(27,2);
+		else if (stricmp(s,"go29")==0) newmap(28,2);
+		else if (stricmp(s,"go30")==0) newmap(29,2);
+		else if (stricmp(s,"go31")==0) newmap(30,2);
+		else if (stricmp(s,"go32")==0) newmap(31,2);
+#elif defined(GAME3)
+		if (stricmp(s,"go1")==0) newmap(16,2);
+		else if (stricmp(s,"go2")==0) newmap(17,2);
+		else if (stricmp(s,"go3")==0) newmap(18,2);
+		else if (stricmp(s,"go4")==0) newmap(19,2);
+		else if (stricmp(s,"go5")==0) newmap(20,2);
+		else if (stricmp(s,"go6")==0) newmap(21,2);
+		/* Multiplayer maps */
+		else if (stricmp(s,"go24")==0) newmap(23,2);
+		else if (stricmp(s,"go25")==0) newmap(24,2);
+		else if (stricmp(s,"go26")==0) newmap(25,2);
+		else if (stricmp(s,"go27")==0) newmap(26,2);
+		else if (stricmp(s,"go28")==0) newmap(27,2);
+		else if (stricmp(s,"go29")==0) newmap(28,2);
+		else if (stricmp(s,"go30")==0) newmap(29,2);
+		else if (stricmp(s,"go31")==0) newmap(30,2);
+		else if (stricmp(s,"go32")==0) newmap(31,2);
+#else
 		if (stricmp(s,"go1")==0) newmap(0,2);
 		else if (stricmp(s,"go2")==0) newmap(1,2);
 		else if (stricmp(s,"go3")==0) newmap(2,2);
@@ -2526,7 +2582,8 @@ void Special_Code(char *s)
 		else if (stricmp(s,"go20")==0) newmap(19,2);
 		else if (stricmp(s,"go21")==0) newmap(20,2);
 		else if (stricmp(s,"go22")==0) newmap(21,2);
-		else if (stricmp(s,"go23")==0) newmap(22,2);
+//		else if (stricmp(s,"go23")==0) newmap(22,2); /* FS: FIXME: Skipping directly to this cutscene fucks up */
+		/* Multiplayer maps */
 		else if (stricmp(s,"go24")==0) newmap(23,2);
 		else if (stricmp(s,"go25")==0) newmap(24,2);
 		else if (stricmp(s,"go26")==0) newmap(25,2);
@@ -2536,10 +2593,10 @@ void Special_Code(char *s)
 		else if (stricmp(s,"go30")==0) newmap(29,2);
 		else if (stricmp(s,"go31")==0) newmap(30,2);
 		else if (stricmp(s,"go32")==0) newmap(31,2);
-
+#endif // GAME1
 		INT_TimerHook(PlayerCommand);
 	}
-#endif
+#endif // !DEMO
 	else if (s[0]=='b' && s[1]=='l')
 	{
 		if (stricmp(s,"blammo1")==0) player.weapons[2]=2;
