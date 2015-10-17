@@ -249,13 +249,15 @@ MENU MouseMenu =
 {
 	0, "Configure Mouse",
 	{
-	"Mouse :    ",
-	"Left Mouse Button",
-	"Right Mouse Button",
-	"Sensitivity",
+		"Mouse          :    ",
+		"Vert. Movement :    ",
+		"Left Mouse Button",
+		"Right Mouse Button",
+		"Sensitivity",
 	},
 	{
 	"Toggle mouse on/off",
+	"Toggle vertical mouse movement on/off",
 	"Select left mouse button function",
 	"Select right mouse button function",
 	"Set mouse movement sensitivity",
@@ -1596,128 +1598,155 @@ void sernet(SoundCard *SC)
 //°±²±°±²±°±²±°±²±°±²±°±²±°±²±°±²±°±²±²±°±²±°±²±°±²±°±²±°±²±°±²±°±²±°±²±°±²±°
 void setmouse(SoundCard *SC)
 {
- if (SC->mouse==0) strcpy(&MouseMenu.ItemsText[0][8],"OFF");
-  else strcpy(&MouseMenu.ItemsText[0][8],"ON");
- while(1)
-  {
-   if (ExecMenu(&MouseMenu)<0) break;
-   if (MouseMenu.Line==0)
-    {
-     SC->mouse^=1;
-     if (SC->mouse==0) strcpy(&MouseMenu.ItemsText[0][8],"OFF");
-      else strcpy(&MouseMenu.ItemsText[0][8],"ON");
-     }
-   else if (MouseMenu.Line==1)
-    while (1)
-     {
-      if (ExecMenu(&mouseleft)<0) break;
-      switch (mouseleft.Line)
-       {
-	case 0:
-	 SC->leftbutton=bt_north;
-	 break;
-	case 1:
-	 SC->leftbutton=bt_south;
-	 break;
-	case 2:
-	 SC->leftbutton=bt_fire;
-	 break;
-	case 3:
-	 SC->leftbutton=bt_slide;
-	 break;
-	case 4:
-	 SC->leftbutton=bt_use;
-	 break;
-	case 5:
-	 SC->leftbutton=bt_run;
-	 break;
-	case 6:
-	 SC->leftbutton=bt_jump;
-	 break;
-	case 7:
-	 SC->leftbutton=bt_useitem;
-	 break;
-	case 8:
-	 SC->leftbutton=bt_asscam;
-	 break;
-	case 9:
-	 SC->leftbutton=bt_slideleft;
-	 break;
-	case 10:
-	 SC->leftbutton=bt_slideright;
-	 break;
-	}
-      break;
-      }
-   else if (MouseMenu.Line==2)
-    while (1)
-     {
-      if (ExecMenu(&mouseright)<0) break;
-      switch (mouseright.Line)
-       {
-	case 0:
-	 SC->rightbutton=bt_north;
-	 break;
-	case 1:
-	 SC->rightbutton=bt_south;
-	 break;
-	case 2:
-	 SC->rightbutton=bt_fire;
-	 break;
-	case 3:
-	 SC->rightbutton=bt_slide;
-	 break;
-	case 4:
-	 SC->rightbutton=bt_use;
-	 break;
-	case 5:
-	 SC->rightbutton=bt_run;
-	 break;
-	case 6:
-	 SC->rightbutton=bt_jump;
-	 break;
-	case 7:
-	 SC->rightbutton=bt_useitem;
-	 break;
-	case 8:
-	 SC->rightbutton=bt_asscam;
-	 break;
-	case 9:
-	 SC->rightbutton=bt_slideleft;
-	 break;
-	case 10:
-	 SC->rightbutton=bt_slideright;
-	 break;
-	}
-      break;
-      }
-   else if (MouseMenu.Line==3)
-    while (1)
-     {
-      if (ExecMenu(&setsensitivity)<0) break;
-      switch (setsensitivity.Line)
-       {
-	case 0:
-	 SC->mousesensitivity=48;
-	 break;
-	case 1:
-	 SC->mousesensitivity=40;
-	 break;
-	case 2:
-	 SC->mousesensitivity=32;
-	 break;
-	case 3:
-	 SC->mousesensitivity=24;
-	 break;
-	case 4:
-	 SC->mousesensitivity=16;
-	 break;
-	}
-      break;
-      }
-   }
- }
+	if (SC->mouse==0)
+		strcpy(&MouseMenu.ItemsText[0][17],"OFF");
+	else
+		strcpy(&MouseMenu.ItemsText[0][17],"ON");
 
+	if (SC->mousevert==0)
+		strcpy(&MouseMenu.ItemsText[1][17],"OFF");
+	else
+		strcpy(&MouseMenu.ItemsText[1][17],"ON");
+
+	while(1)
+	{
+		if (ExecMenu(&MouseMenu)<0)
+			break;
+		if (MouseMenu.Line==0)
+		{
+			SC->mouse^=1;
+			if (SC->mouse==0)
+				strcpy(&MouseMenu.ItemsText[0][17],"OFF");
+			else
+				strcpy(&MouseMenu.ItemsText[0][17],"ON");
+		}
+		else if (MouseMenu.Line==1)
+		{
+			SC->mousevert^=1;
+			if (SC->mousevert==0)
+				strcpy(&MouseMenu.ItemsText[1][17],"OFF");
+			else
+				strcpy(&MouseMenu.ItemsText[1][17],"ON");
+		}
+		else if (MouseMenu.Line==2)
+		{
+		    while (1)
+			{
+				if (ExecMenu(&mouseleft)<0)
+					break;
+				switch (mouseleft.Line)
+				{
+				case 0:
+					SC->leftbutton=bt_north;
+					break;
+				case 1:
+					SC->leftbutton=bt_south;
+					break;
+				case 2:
+					SC->leftbutton=bt_fire;
+					break;
+				case 3:
+					SC->leftbutton=bt_slide;
+					break;
+				case 4:
+					SC->leftbutton=bt_use;
+					break;
+				case 5:
+					SC->leftbutton=bt_run;
+					break;
+				case 6:
+					SC->leftbutton=bt_jump;
+					break;
+				case 7:
+					SC->leftbutton=bt_useitem;
+					break;
+				case 8:
+					SC->leftbutton=bt_asscam;
+					break;
+				case 9:
+					SC->leftbutton=bt_slideleft;
+					break;
+				case 10:
+					SC->leftbutton=bt_slideright;
+					break;
+				}
+				break;
+			}
+		}
+		else if (MouseMenu.Line==3)
+		{
+			while (1)
+			{
+				if (ExecMenu(&mouseright)<0)
+					break;
+				switch (mouseright.Line)
+				{
+				case 0:
+					SC->rightbutton=bt_north;
+					break;
+				case 1:
+					SC->rightbutton=bt_south;
+					break;
+				case 2:
+					SC->rightbutton=bt_fire;
+					break;
+				case 3:
+					SC->rightbutton=bt_slide;
+					break;
+				case 4:
+					SC->rightbutton=bt_use;
+					break;
+				case 5:
+					SC->rightbutton=bt_run;
+					break;
+				case 6:
+					SC->rightbutton=bt_jump;
+					break;
+				case 7:
+					SC->rightbutton=bt_useitem;
+					break;
+				case 8:
+					SC->rightbutton=bt_asscam;
+					break;
+				case 9:
+					SC->rightbutton=bt_slideleft;
+					break;
+				case 10:
+					SC->rightbutton=bt_slideright;
+					break;
+				}
+				break;
+			}
+		}
+		else if (MouseMenu.Line==4)
+		{
+			while (1)
+			{
+				if (ExecMenu(&setsensitivity)<0)
+					break;
+				switch (setsensitivity.Line)
+				{
+				case 0:
+					SC->mousesensitivity=48;
+					break;
+				case 1:
+					SC->mousesensitivity=40;
+					break;
+				case 2:
+					SC->mousesensitivity=32;
+					break;
+				case 3:
+					SC->mousesensitivity=24;
+					break;
+				case 4:
+					SC->mousesensitivity=16;
+					break;
+				}
+				break;
+			}
+		}
+	}
+}
 
 //°±²±°±²±°±²±°±²±°±²±°±²±°±²±°±²±°±²±²±°±²±°±²±°±²±°±²±°±²±°±²±°±²±°±²±°±²±°
 //° Set joystick control                                                    °
@@ -1901,6 +1930,7 @@ void SetupProgram(SoundCard *SC)
 		SC->vrdist=DEFAULTVRDIST;
 		SC->vrangle=DEFAULTVRANGLE;
 		SC->autorun=1;
+		SC->mousevert=1;
 	}
 	playernum=SC->numplayers;
 	socketnum=SC->socket;

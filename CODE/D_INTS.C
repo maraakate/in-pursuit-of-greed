@@ -58,7 +58,6 @@ boolean mouseinstalled, joyinstalled;
 int     in_button[NUMBUTTONS];          // frames the button has been down
 byte    lastscan;
 char    lastascii;
-boolean novert = false;
 
 /* mouse data */
 short mdx, mdy, b1, b2;
@@ -482,7 +481,7 @@ void UpdateMouse(void)
 
 		mdx=(short)r.w.cx;
 
-		if(!novert)
+		if(SC.mousevert)
 			mdy+=(short)r.w.dx;
 
 		if((mdx < 0 || mdx > 0))
@@ -610,9 +609,6 @@ void M_Init(void)
 		printf("Mouse Not Found\n");
 		return;
 	}
-
-	if(MS_CheckParm("novert"))
-		novert = true;
 
 	busy=0;
 	r.w.ax=0x600;               /* DPMI Lock Linear Region */

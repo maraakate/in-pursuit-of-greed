@@ -200,7 +200,10 @@ typedef struct SoundCard_s
 	int		vrhelmet;
 	int		vrangle;
 	int		vrdist;
+	
+	/* FS: New stuff*/
 	int		autorun;
+	int		mousevert;
 } SoundCard;
 
 /* RIFF file and block headers structures */

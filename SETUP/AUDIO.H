@@ -202,7 +202,10 @@ typedef struct SoundCard_s
 	int		vrhelmet;
 	int		vrangle;
 	int		vrdist;
+	
+	/* FS: New stuff */
 	int		autorun;
+	int		mousevert;
 } SoundCard;
 
 /* RIFF file and block headers structures */
@@ -372,8 +375,8 @@ DSM    *dLoadModule(char *Filename);
 void    dFreeModule(DSM *MusicPtr);
 Sample *dLoadSample(char *Filename);
 void    dFreeSample(Sample *SampPtr);
-DSM    *dLoadModuleFile(int Handle, long Length);
-Sample *dLoadSampleFile(int Handle, long Length, int Flags);
+DSM    *dLoadModuleFile(int Handle, dword Length);
+Sample *dLoadSampleFile(int Handle, dword Length, byte Flags);
 int     dLoadSetup(SoundCard *SC, char *Filename);
 int     dSaveSetup(SoundCard *SC, char *Filename);
 
