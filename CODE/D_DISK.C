@@ -35,7 +35,7 @@ lumpinfo_t *infotable;   // pointers into the cache file
 void       **lumpmain;   // pointers to the lumps in main memory
 int        cachehandle;  // handle of current file
 
-extern boolean waiting;
+extern qboolean waiting;
 
 /**** FUNCTIONS ****/
 

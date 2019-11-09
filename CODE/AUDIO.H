@@ -377,6 +377,7 @@ int     dSaveSetup(SoundCard *SC, char *Filename);
 }
 #endif
 
+#ifdef __WATCOMC__
 /* Register calling conventions used by the API routines */
 
 #pragma aux dRegisterDriver  "_*" parm [eax];
@@ -417,5 +418,6 @@ int     dSaveSetup(SoundCard *SC, char *Filename);
 #pragma aux dSaveSetup       "_*" parm [eax] [edx];
 
 #pragma library (audio);
+#endif // __WATCOMC__
 
 #endif

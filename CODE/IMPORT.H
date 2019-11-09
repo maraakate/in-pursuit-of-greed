@@ -294,10 +294,18 @@ typedef struct {
     byte    Pad2[4];
 } IffVHdr;
 
+#ifdef __WATCOMC__
 #pragma noalign (IffChan)
+#else
+#pragma pack(push,packing,1)
+#endif // __WATCOMC__
 typedef struct {
     dword   Channels;
 } IffChan;
+
+#ifdef _WIN32
+#pragma pack(pop,packing)
+#endif // _WIN32
 
 #pragma pack (4)
 
@@ -316,11 +324,13 @@ Sample *dImportSampleFile(int Handle, long Length, int Form);
 }
 #endif
 
+#ifdef __WATCOMC__
 /* Register calling convention used by the API routines */
 
 #pragma aux dImportModule     "_*" parm [eax] [edx];
 #pragma aux dImportSample     "_*" parm [eax] [edx];
 #pragma aux dImportModuleFile "_*" parm [eax] [edx] [ebx];
 #pragma aux dImportSampleFile "_*" parm [eax] [edx] [ebx];
+#endif // __WATCOMC__
 
 #endif

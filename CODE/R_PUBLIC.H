@@ -19,9 +19,12 @@
 #ifndef R_PUBLIC_H
 #define R_PUBLIC_H
 
-#include "viewsize.h"
-
 /**** CONSTANTS ****/
+
+#define MAX_VIEW_WIDTH		1600
+#define MAX_VIEW_HEIGHT		1200
+#define VIEW_LEFT			0
+#define VIEW_TOP			0
 
 typedef long fixed_t;
 
@@ -67,8 +70,8 @@ typedef long fixed_t;
 #define FRACTILESHIFT   (FRACBITS+TILESHIFT)
 
 #define BACKDROPHEIGHT  100
-#define MAXSCROLL       60
-#define MAXSCROLL2      120
+#define MAXSCROLL       60*2
+#define MAXSCROLL2      120*2
 
 // flags in mapflags
 #define FL_DOOR         128
@@ -130,7 +133,7 @@ typedef struct scaleobj_s
   int       angle;          // 0 - ANGLES
   int       angle2;
   int       movesize;       // how big he is
-  boolean   active, nofalling;
+  qboolean   active, nofalling;
   int       intelligence, bullet, enraged;
   longint   movetime, modetime, actiontime, scantime, firetime;
   int       heat, startpic, movemode;
@@ -151,16 +154,16 @@ typedef struct doorobj_s
  {
   int           tilex, tiley;
   // modify this part whenever you want
-  boolean       doorOpen;
-  boolean       doorOpening;
-  boolean       doorClosing;
-  boolean       doorBlocked;
-  boolean       doorBumpable;
+  qboolean       doorOpen;
+  qboolean       doorOpening;
+  qboolean       doorClosing;
+  qboolean       doorBlocked;
+  qboolean       doorBumpable;
   int           doorSize;
   longint       doorTimer;
   byte          doorLocks;
   orientation_t orientation;      // probably only want to set this once
-  boolean       transparent;      // set true if the pic has any masked areas
+  qboolean       transparent;      // set true if the pic has any masked areas
   int           pic;                                                                                // lumpnum is doorlump+pic
   int           height;                                                                     // should generally be set to the floor height
   fixed_t       position;         // range from 0 (open) - FRACUNIT*64 (closed
@@ -170,8 +173,8 @@ typedef struct elevobj_s          // elevator structure
  {
   struct elevobj_s *prev, *next;
 
-  boolean  elevUp;                // going up?
-  boolean  elevDown;
+  qboolean  elevUp;                // going up?
+  qboolean  elevDown;
   int      position;              // height
   longint  elevTimer;             // time for each movement
   int      floor;                 // set to floorheight[mapspot]
@@ -223,7 +226,7 @@ extern int     windowHeight, windowWidth, viewLocation, windowSize,
 extern fixed_t mapcache_height[MAX_VIEW_HEIGHT+MAXSCROLL2];
 extern int     frameon, framevalid[MAPROWS*MAPCOLS];
 extern fixed_t CENTERY, CENTERX, SCALE, ISCALE;
-extern boolean debugmode;
+extern qboolean debugmode;
 
 
 /**** FUNCTIONS *****/
@@ -248,7 +251,7 @@ void         RF_RenderView(fixed_t x,fixed_t y,fixed_t z,int angle);
 void         RF_BlitView(void);
 void         SetViewSize(int width, int height);
 
-
+#ifdef __WATCOMC__
 #pragma aux RF_BlitView  "*" parm [];
 
 /*#pragma aux FIXEDMUL =      \
@@ -313,9 +316,10 @@ void         SetViewSize(int width, int height);
 #pragma aux viewylookup  "*";
 #pragma aux windowHeight "*";
 #pragma aux windowWidth  "*";
+#endif // __WATCOMC__
 
 #include "protos.h"
 
-#endif
+#endif // R_PUBLIC_H
 
 

@@ -1727,19 +1727,19 @@ void setmouse(SoundCard *SC)
 				switch (setsensitivity.Line)
 				{
 				case 0:
-					SC->mousesensitivity=48;
+					SC->mousesensitivity=0;
 					break;
 				case 1:
-					SC->mousesensitivity=40;
+					SC->mousesensitivity=2;
 					break;
 				case 2:
-					SC->mousesensitivity=32;
+					SC->mousesensitivity=5;
 					break;
 				case 3:
-					SC->mousesensitivity=24;
+					SC->mousesensitivity=8;
 					break;
 				case 4:
-					SC->mousesensitivity=16;
+					SC->mousesensitivity=10;
 					break;
 				}
 				break;
@@ -1923,7 +1923,7 @@ void SetupProgram(SoundCard *SC)
 		strncpy(SC->netname,"           ",12);
 		SC->netmap=22;
 		SC->netdifficulty=2;
-		SC->mousesensitivity=32;
+		SC->mousesensitivity=5;
 		SC->turnaccel=2;
 		SC->turnspeed=8;
 		SC->vrhelmet=0;

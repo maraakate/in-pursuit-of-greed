@@ -66,7 +66,7 @@ vertex_t *TransformPoint(fixed_t x, fixed_t y)
  }
 
 
-boolean ClipDoor(void)
+qboolean ClipDoor(void)
 /* Sets p1->px and p2->px correctly for Z values < MINZ
    Returns false if entire door is too close or far away */
 {

@@ -18,7 +18,9 @@
 
 #include <STDARG.H>
 #include <STDIO.H>
+#ifdef __WATCOMC__
 #include <I86.H>
+#endif __WATCOMC__
 #include <STRING.H>
 #include "d_global.h"
 #include "d_video.h"
@@ -124,7 +126,7 @@ void FN_RawPrint(char *str)
    source=((byte *)font) + font->charofs[ch];
    while (width--)
     {
-     for (y=0,yh=0;y<height;y++,yh+=320)
+     for (y=0,yh=0;y<height;y++,yh+=screenwidth)
       {
        b=*source++;
        if (b) dest[yh]=fontbasecolor+b;
@@ -156,7 +158,7 @@ void FN_RawPrint3(char *str)
    source=((byte *)font) + font->charofs[ch];
    while (width--)
     {
-     for (y=0,yh=0;y<height;y++,yh+=320)
+     for (y=0,yh=0;y<height;y++,yh+=screenwidth)
       {
        b=*source++;
        if (b) dest[yh]=fontbasecolor+b;
@@ -227,7 +229,7 @@ void FN_PrintCentered(char  *s)
    while (c && c!='\n') c=*++se;
    *se='\0';
    w=FN_RawWidth(s);
-   printx=(320-w)/2;
+   printx=(screenwidth-w)/2;
    FN_RawPrint3(s);
    s=se;
    if (c)
@@ -293,7 +295,7 @@ void FN_BlockCenterPrintf(char *fmt, ...)
  s=str;
  while (*s) if (*s++=='\n') height++;
  height*=font->height;
- printy=0+(200-height)/2;
+ printy=0+(screenheight-height)/2;
  FN_PrintCentered(str);
  }
 

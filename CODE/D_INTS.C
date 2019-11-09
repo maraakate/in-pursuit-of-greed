@@ -17,7 +17,9 @@
 /***************************************************************************/
 
 #include <DOS.H>
+#ifdef __WATCOMC__
 #include <I86.H>
+#endif // __WATCOMC__
 #include <STRING.H>
 #include <CONIO.H>
 #include <STDIO.H>
@@ -32,8 +34,9 @@
 #include "protos.h"
 #include "r_refdef.h"
 #include "d_disk.h"
+#ifdef __WATCOMC__
 #include "svrdos4g.h"
-
+#endif // __WATCOMC__
 
 /**** CONSTANTS ****/
 
@@ -48,13 +51,17 @@
 
 /**** VARIABLES ****/
 
+#ifdef __WATCOMC__
 void    (interrupt *oldkeyboardisr)();
+#else
+void	(*oldkeyboardisr)();
+#endif // __WATCOMC__
 void    (*timerhook)();                 // called every other frame (player)
-boolean timeractive;
+qboolean timeractive;
 longint timecount;                     // current time index
-boolean keyboard[NUMCODES];             // keyboard flags
-boolean pause, capslock, newascii;
-boolean mouseinstalled, joyinstalled;
+qboolean keyboard[NUMCODES];             // keyboard flags
+qboolean pause, capslock, newascii;
+qboolean mouseinstalled, joyinstalled;
 int     in_button[NUMBUTTONS];          // frames the button has been down
 byte    lastscan;
 char    lastascii;
@@ -137,79 +144,121 @@ int scanbuttons[NUMBUTTONS] =
 
 /**** FUNCTIONS ****/
 
-
+#ifdef __WATCOMC__
 void interrupt INT_KeyboardISR()
 /* keyboard interrupt
     processes make/break codes
     sets key flags accordingly */
 {
- static boolean special;
- byte           k, c, al;
+	static qboolean special;
+	byte           k, c, al;
 
 // Get the scan code
- k=inbyte(0x60);
+	k=inbyte(0x60);
 
- if (k==0xE0) special=true;
- else if (k==0xE1) pause^=true;
- else
-  {
-   if (special && (k==0x2A || k==0xAA || k==0xAA || k==0x36))
-    {
-     special=false;
-     goto end;
-     }
-   if (k & 0x80) // Break code
-    {
-     k&=0x7F;
-     keyboard[k]=false;
-     }
-   else // Make code
-    {
-     lastscan=k;
-     keyboard[k]=true;
-     if (special) c=SpecialNames[k];
-     else
-      {
-       if (k==SC_CAPSLOCK) capslock^=true;
-       if (keyboard[SC_LSHIFT] || keyboard[SC_RSHIFT])
+	if (k==0xE0)
 	{
-	 c=ShiftNames[k];
-	 if (capslock && c>='A' && c<='Z') c+='a'-'A';
-	 }
-       else
+		special=true;
+	}
+	else if (k==0xE1)
 	{
-	 c=ASCIINames[k];
-	 if (capslock && c>='a' && c<='z') c-='a'-'A';
-	 }
-       }
-     if (c)         // return a new ascii character
-      {
-       lastascii=c;
-       newascii=true;
-       }
-     }
-   special=false;
-   }
+		pause^=true;
+	}
+	else
+	{
+		if (special && (k==0x2A || k==0xAA || k==0xAA || k==0x36))
+		{
+			special=false;
+			goto end;
+		}
+		if (k & 0x80) // Break code
+		{
+			k&=0x7F;
+			keyboard[k]=false;
+		}
+		else // Make code
+		{
+			lastscan=k;
+			keyboard[k]=true;
+			if (special)
+			{
+				c=SpecialNames[k];
+			}
+			else
+			{
+				if (k==SC_CAPSLOCK)
+				{
+					capslock^=true;
+				}
+
+				if (keyboard[SC_LSHIFT] || keyboard[SC_RSHIFT])
+				{
+					c=ShiftNames[k];
+					if (capslock && c>='A' && c<='Z')
+					{
+						c+='a'-'A';
+					}
+				}
+				else
+				{
+					c=ASCIINames[k];
+					if (capslock && c>='a' && c<='z')
+					{
+						c-='a'-'A';
+					}
+				}
+			}
+			if (c)         // return a new ascii character
+			{
+				lastascii=c;
+				newascii=true;
+			}
+		}
+		special=false;
+	}
 end:
-// acknowledge the interrupt
- al=inbyte(0x61);
- al|=0x80;
- outbyte(0x61,al);
- al&=0x7F;
- outbyte(0x61,al);
- outbyte(0x20,0x20);
- }
-
+	// acknowledge the interrupt
+	al=inbyte(0x61);
+	al|=0x80;
+	outbyte(0x61,al);
+	al&=0x7F;
+	outbyte(0x61,al);
+	outbyte(0x20,0x20);
+}
+#else
+void INT_KeyboardISR()
+{
+}
+#endif // __WATCOMC__
 
 void INT_ReadControls(void)
 /* read in input controls */
 {
 	int i, c, k, jx, jy;
 
+#ifdef _WIN32
+	i = MapVirtualKey(SC_A,1);
+
+	for ( i = 0 ; i < 128 ; i++ )
+	{
+		keyboard[i] = GetAsyncKeyState(MapVirtualKey(i,1));
+
+		if (keyboard[i] == true)
+		{
+			lastascii = i;
+			newascii = true;
+		}
+	}
+#endif // _WIN32
+
 	memset(in_button,0,sizeof(in_button));
 	for(i=0;i<NUMBUTTONS;i++)
+	{
 		if (keyboard[scanbuttons[i]])
+		{
 			in_button[i]=1;
+		}
+	}
 
 	if (mouseinstalled)
 	{
@@ -224,7 +273,6 @@ void INT_ReadControls(void)
 			in_button[bt_west]=2;
 			mdx+=MOUSESENSE;
 		}
-#endif
 		if (mdy>=MOUSESENSE)
 		{
 			in_button[bt_south]=2;
@@ -235,6 +283,7 @@ void INT_ReadControls(void)
 			in_button[bt_north]=2;
 			mdy+=MOUSESENSE;
 		}
+#endif
 
 		if (b1)
 			in_button[SC.leftbutton]=2;
@@ -244,6 +293,7 @@ void INT_ReadControls(void)
 
 	if (joyinstalled)
 	{
+#ifdef __WATCOMC__
 		_disable();
 		outp(JOYPORT,0xff);
 		c=inp(JOYPORT);
@@ -292,6 +342,7 @@ void INT_ReadControls(void)
 			in_button[SC.joybut1]=3;
 		if (j2)
 			in_button[SC.joybut2]=3;
+#endif // __WATCOMC__
 	}
 }
 
@@ -300,157 +351,180 @@ void INT_ReadControls(void)
 void INT_TimerISR(void)
 /* process each timer tick */
 {
- timecount++;  // increment timing variables
- if (MusicPresent) dPoll();    // have to poll a lot!
- if ((timecount&1) && timerhook) timerhook();
- if (MusicPresent) dPoll();    // have to poll a lot!
- }
-
+#ifdef _WIN32
+	timecount+=2;
+	if ( timerhook )
+		timerhook();
+#else
+	timecount++;  // increment timing variables
+	if (MusicPresent)
+		dPoll();    // have to poll a lot!
+	if ((timecount&1) && timerhook)
+		timerhook();
+	if (MusicPresent)
+		dPoll();    // have to poll a lot!
+#endif // _WIN32
+}
 
 void INT_TimerHook(void(* hook)(void))
 {
- timerhook=hook;
- }
-
+	timerhook=hook;
+}
 
 void KBstub()
 {
- }
+}
 
 /*============================================================================*/
 
 void J_GetJoyInfo(word *x,word *y)
 {
- byte c;
- int  k;
+#ifdef __WATCOMC__
+	byte c;
+	int  k;
 
- _disable();
- outp(JOYPORT,0xff);
- c=inp(JOYPORT);
- j1=((c&16)>>4)^1;
- j2=((c&32)>>5)^1;
- for (k=0;c&3;k++)
-  {
-   if (c&1) *x=k;
-   if (c&2) *y=k;
-   c=inp(JOYPORT);
-   }
- _enable();
- }
+	_disable();
+	outp(JOYPORT,0xff);
+	c=inp(JOYPORT);
+	j1=((c&16)>>4)^1;
+	j2=((c&32)>>5)^1;
 
+	for (k=0;c&3;k++)
+	{
+		if (c&1)
+			*x=k;
+		if (c&2)
+			*y=k;
+		c=inp(JOYPORT);
+	}
+	_enable();
+#endif // __WATCOMC__
+}
 
 void J_GetButtons(void)
 {
- int b;
+#ifdef __WATCOMC__
+	int b;
 
- outp(JOYPORT,0);
- b=-inp(JOYPORT);
- j1=b&0x10;
- j2=b&0x20;
- }
+	outp(JOYPORT,0);
+	b=-inp(JOYPORT);
+	j1=b&0x10;
+	j2=b&0x20;
+#endif // __WATCOMC__
+}
 
-
-boolean J_Detect(void)
+qboolean J_Detect(void)
 {
- union REGS r;
+#ifdef __WATCOMC__
+	union REGS r;
 
- r.h.ah=0x84;
- r.w.dx=0x01;
- int386(0x15,&r,&r);
- if (r.w.cflag || r.w.ax==0 || r.w.bx==0) return false;
- return true;
- }
+	r.h.ah=0x84;
+	r.w.dx=0x01;
+	int386(0x15,&r,&r);
+	if (r.w.cflag || r.w.ax==0 || r.w.bx==0)
+		return false;
 
+	return true;
+#else
+	return false;
+#endif // __WATCOMC__
+}
 
 void J_Calibrate(void)
 {
- word  x1, y1, x2, y2, a, b;
+#ifdef __WATCOMC__
+	word  x1, y1, x2, y2, a, b;
 
- xsense=SC.xsense;
- ysense=SC.ysense;
- jcenx=SC.jcenx;
- jceny=SC.jceny;
+	xsense=SC.xsense;
+	ysense=SC.ysense;
+	jcenx=SC.jcenx;
+	jceny=SC.jceny;
 
- printf("\tMove joystick to upper-left and press a button (ESC=continue)");
- newascii=false;
- do
-  {
-   J_GetJoyInfo(&x1,&y1);
-   if (newascii && lastascii==27)
-    {
-     newascii=false;
-     printf("\n");
-     return;
-     }
-   } while (!j1 && !j2);
- printf("\n");
- do
-  {
-   J_GetJoyInfo(&a,&b);  // wait for button release
-   if (newascii && lastascii==27)
-    {
-     newascii=false;
-     printf("\n");
-     return;
-     }
-   } while (j1 || j2);
- printf("\tMove joystick to lower-right and press a button");
- do
-  {
-   J_GetJoyInfo(&x2,&y2);
-   if (newascii && lastascii==27)
-    {
-     newascii=false;
-     printf("\n");
-     return;
-     }
-   } while (!j1 && !j2);
- printf("\n");
- do
-  {
-   J_GetJoyInfo(&a,&b);  // wait for button release
-   if (newascii && lastascii==27)
-    {
-     newascii=false;
-     printf("\n");
-     return;
-     }
-   } while (j1 || j2);
- printf("\tCenter the joystick and press a button");
- do
-  {
-   J_GetJoyInfo(&jcenx,&jceny);
-   if (newascii && lastascii==27)
-    {
-     newascii=false;
-     printf("\n");
-     return;
-     }
-   } while (!j1 && !j2);
- printf("\n");
- xsense=(y2-y1)/7;
- ysense=(x2-x1)/7;
- SC.xsense=xsense;
- SC.ysense=ysense;
- SC.jcenx=jcenx;
- SC.jceny=jceny;
- }
+	printf("\tMove joystick to upper-left and press a button (ESC=continue)");
+	newascii=false;
+	do
+	{
+		J_GetJoyInfo(&x1,&y1);
+		if (newascii && lastascii==27)
+		{
+			newascii=false;
+			printf("\n");
+			return;
+		}
+	} while (!j1 && !j2);
+	printf("\n");
 
+	do
+	{
+		J_GetJoyInfo(&a,&b);  // wait for button release
+		if (newascii && lastascii==27)
+		{
+			newascii=false;
+			printf("\n");
+			return;
+		}
+	} while (j1 || j2);
+
+	printf("\tMove joystick to lower-right and press a button");
+	do
+	{
+		J_GetJoyInfo(&x2,&y2);
+		if (newascii && lastascii==27)
+		{
+			newascii=false;
+			printf("\n");
+			return;
+		}
+	} while (!j1 && !j2);
+
+	printf("\n");
+	do
+	{
+		J_GetJoyInfo(&a,&b);  // wait for button release
+		if (newascii && lastascii==27)
+		{
+			newascii=false;
+			printf("\n");
+			return;
+		}
+	} while (j1 || j2);
+
+	printf("\tCenter the joystick and press a button");
+	do
+	{
+		J_GetJoyInfo(&jcenx,&jceny);
+		if (newascii && lastascii==27)
+		{
+			newascii=false;
+			printf("\n");
+			return;
+		}
+	} while (!j1 && !j2);
+
+	printf("\n");
+	xsense=(y2-y1)/7;
+	ysense=(x2-x1)/7;
+	SC.xsense=xsense;
+	SC.ysense=ysense;
+	SC.jcenx=jcenx;
+	SC.jceny=jceny;
+#endif // __WATCOMC__
+}
 
 void J_Init(void)
 {
- if (!SC.joystick) return;
- printf("Joystick: ");
- if (!J_Detect())
-  {
-   printf("Joystick Not Found\n");
-   return;
-   }
- joyinstalled=true;
- printf("Found\n");
- J_Calibrate();
- }
-
+	if (!SC.joystick)
+		return;
+	printf("Joystick: ");
+	if (!J_Detect())
+	{
+		printf("Joystick Not Found\n");
+		return;
+	}
+	joyinstalled=true;
+	printf("Found\n");
+	J_Calibrate();
+}
 
 /*============================================================================*/
 
@@ -458,6 +532,7 @@ extern void MouseMovement(void);
 
 void UpdateMouse(void)
 {
+#ifdef __WATCOMC__
 	union REGS r;
 	static int count=0;
 
@@ -484,32 +559,40 @@ void UpdateMouse(void)
 		if(SC.mousevert)
 			mdy+=(short)r.w.dx;
 
-		if((mdx < 0 || mdx > 0))
-			MouseMovement();
+//		if((mdx < 0 || mdx > 0))
 
 		r.w.ax=0x03;
 		r.w.bx=7;
 		int386(MOUSEINT,&r,&r);
 		b1=r.w.bx&1;
 		b2=r.w.bx&2;
-	}
- }
 
+		if(mdx)
+			MouseMovement();
+
+	}
+#endif // __WATCOMC__
+}
 
 int MouseGetClick(short *x,short *y)
 {
+#ifdef __WATCOMC__
 	union REGS r;
 
-	if (!mouseinstalled) return false;
+	if (!mouseinstalled)
+		return false;
 	r.w.ax=0x06;
 	r.w.bx=0;
 	int386(MOUSEINT,&r,&r);
 	*x=r.w.cx>>1;
 	*y=r.w.dx;
 	return r.w.bx&1;
+#else
+	return 0;
+#endif // __WATCOMC__
 }
 
-
+#ifdef __WATCOMC__
 void _loadds far MouseMove(int x,int y)
 #pragma aux MouseMove parm [ecx] [edx]
 {
@@ -566,25 +649,28 @@ void _loadds far MouseMove(int x,int y)
      *tg=*bp;
    }
  busy=0;
- }
-
+}
+#endif // __WATCOMC__
 
 void ResetMouse(void)
 {
- union REGS r;
+#ifdef __WATCOMC__
+	union REGS r;
 
- if (!mouseinstalled) return;
- mdx=0;
- mdy=0;
- b1=0;
- b2=0;
- r.w.ax=0x0B;
- int386(MOUSEINT,&r,&r);
- }
-
+	if (!mouseinstalled)
+		return;
+	mdx=0;
+	mdy=0;
+	b1=0;
+	b2=0;
+	r.w.ax=0x0B;
+	int386(MOUSEINT,&r,&r);
+#endif // __WATCOMC__
+}
 
 void M_Init(void)
 {
+#ifdef __WATCOMC__
 	union REGS   r;
 	struct SREGS s;
 	int lump;
@@ -629,46 +715,57 @@ void M_Init(void)
 	lump=CA_GetNamedNum("MCURSOR");
 	lseek(cachehandle,infotable[lump].filepos+8,SEEK_SET);
 	read(cachehandle,fore,MOUSESIZE*MOUSESIZE);
+#else
+	mouseinstalled=false;
+	printf("Mouse Not Found\n");
+	return;
+#endif // __WATCOMC__
 }
 
 void M_Shutdown(void)
 {
+#ifdef __WATCOMC__
 	union REGS r;
 
 	r.w.ax=0x00;
 	int386(MOUSEINT,&r,&r);
+#endif // __WATCOMC__
 }
 
 /***************************************************************************/
 
 void lock_region(void *address, unsigned length)
 {
- union REGS regs;
- unsigned linear;
+#ifdef __WATCOMC__
+	union REGS regs;
+	unsigned linear;
 
- linear=(unsigned) address;
- regs.w.ax=0x600;                   /* DPMI Lock Linear Region */
- regs.w.bx=(linear >> 16);          /* Linear address in BX:CX */
- regs.w.cx=(linear & 0xFFFF);
- regs.w.si=(length >> 16);          /* Length in SI:DI */
- regs.w.di=(length & 0xFFFF);
- int386(0x31,&regs,&regs);
- }
+	linear=(unsigned) address;
+	regs.w.ax=0x600;                   /* DPMI Lock Linear Region */
+	regs.w.bx=(linear >> 16);          /* Linear address in BX:CX */
+	regs.w.cx=(linear & 0xFFFF);
+	regs.w.si=(length >> 16);          /* Length in SI:DI */
+	regs.w.di=(length & 0xFFFF);
+	int386(0x31,&regs,&regs);
+#endif // __WATCOMC__
+}
 
 
 void unlock_region(void *address, unsigned length)
 {
- union REGS regs;
- unsigned   linear;
+#ifdef __WATCOMC__
+	union REGS regs;
+	unsigned   linear;
 
- linear=(unsigned) address;
- regs.w.ax=0x601;                   /* DPMI UnLock Linear Region */
- regs.w.bx=(linear >> 16);          /* Linear address in BX:CX */
- regs.w.cx=(linear & 0xFFFF);
- regs.w.si=(length >> 16);          /* Length in SI:DI */
- regs.w.di=(length & 0xFFFF);
- int386(0x31,&regs,&regs);
- }
+	linear=(unsigned) address;
+	regs.w.ax=0x601;                   /* DPMI UnLock Linear Region */
+	regs.w.bx=(linear >> 16);          /* Linear address in BX:CX */
+	regs.w.cx=(linear & 0xFFFF);
+	regs.w.si=(length >> 16);          /* Length in SI:DI */
+	regs.w.di=(length & 0xFFFF);
+	int386(0x31,&regs,&regs);
+#endif // __WATCOMC__
+}
 
 
 void timerstub1(void);
@@ -676,36 +773,56 @@ void timerstub2(void);
 
 void INT_Setup(void)
 {
- oldkeyboardisr = _dos_getvect(KEYBOARDINT);
- lock_region(keyboard,sizeof(keyboard));
- lock_region(in_button,sizeof(in_button));
- lock_region(scanbuttons,sizeof(scanbuttons));
- lock_region(&j1,512);        // check greed.map (should be first var)
- lock_region(ASCIINames,sizeof(ASCIINames));
- lock_region(ShiftNames,sizeof(ShiftNames));
- lock_region(SpecialNames,sizeof(SpecialNames));
- lock_region((void near *)INT_KeyboardISR,(char *)KBstub - (char near *)INT_KeyboardISR);
- lock_region((void near *)timerstub1,(char *)timerstub2 - (char near *)timerstub1);
- _dos_setvect(KEYBOARDINT,INT_KeyboardISR);
- memset(keyboard,0,sizeof(keyboard));
- M_Init();
- dInitTimer();
- dStartTimer(INT_TimerISR,TICKS(70));
- timeractive=true;
- J_Init();
- }
-
+#ifdef __WATCOMC__
+	oldkeyboardisr = _dos_getvect(KEYBOARDINT);
+	lock_region(keyboard,sizeof(keyboard));
+	lock_region(in_button,sizeof(in_button));
+	lock_region(scanbuttons,sizeof(scanbuttons));
+	lock_region(&j1,512);        // check greed.map (should be first var)
+	lock_region(ASCIINames,sizeof(ASCIINames));
+	lock_region(ShiftNames,sizeof(ShiftNames));
+	lock_region(SpecialNames,sizeof(SpecialNames));
+	lock_region((void near *)INT_KeyboardISR,(char *)KBstub - (char near *)INT_KeyboardISR);
+	lock_region((void near *)timerstub1,(char *)timerstub2 - (char near *)timerstub1);
+	_dos_setvect(KEYBOARDINT,INT_KeyboardISR);
+#endif // __WATCOMC__
+	memset(keyboard,0,sizeof(keyboard));
+	M_Init();
+	dInitTimer();
+#ifdef _WIN32
+	dStartTimer(INT_TimerISR,1000/35);
+#else
+	dStartTimer(INT_TimerISR,TICKS(70));
+#endif // _WIN32
+	timeractive=true;
+	J_Init();
+}
 
 void INT_ShutdownKeyboard(void)
 {
- if (oldkeyboardisr) _dos_setvect(KEYBOARDINT,oldkeyboardisr);
- INT_TimerHook(NULL);
- }
-
+#ifdef __WATCOMC__
+	if (oldkeyboardisr)
+		_dos_setvect(KEYBOARDINT,oldkeyboardisr);
+#endif // __WATCOMC__
+	INT_TimerHook(NULL);
+}
 
 void INT_Shutdown(void)
 {
- if (oldkeyboardisr) _dos_setvect(KEYBOARDINT,oldkeyboardisr);
- if (timeractive) dDoneTimer();
- if (mouseinstalled) M_Shutdown();
- }
+#ifdef __WATCOMC__
+	if (oldkeyboardisr)
+		_dos_setvect(KEYBOARDINT,oldkeyboardisr);
+#endif // __WATCOMC__
+	if (timeractive)
+		dDoneTimer();
+	if (mouseinstalled)
+		M_Shutdown();
+}
+
+void MouseHide()
+{
+}
+
+void MouseShow()
+{
+}

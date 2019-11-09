@@ -34,7 +34,11 @@
 typedef signed char shortint;
 
  /* FLI file header */
+#ifdef _WIN32
+#pragma pack(push,packing,1)
+#else
 #pragma pack(1)
+#endif // _WIN32
 typedef struct
 {
 	longint	size;
@@ -69,14 +73,18 @@ typedef struct
 
 /**** VARIABLES ****/
 
+#ifdef _WIN32
+#pragma pack(pop,packing)
+#else
 #pragma pack(4)
+#endif // _WIN32
 
 static fliheader	header;
 static int			currentfliframe, bufptr;
 static byte			*chunkbuf;
 static byte			flipal[256][3];
 
-extern boolean nomovies; /* FS */
+extern qboolean nomovies; /* FS */
 
 /**** FUNCTIONS ****/
 
@@ -106,7 +114,7 @@ void fli_readcolors(void)
 			*k++=getbyte();   // b
 		}
 	}
-	VI_SetPalette(flipal);
+	VI_SetPalette((char*)flipal);
 }
 
 /* read beginning runlength compressed frame */
@@ -200,13 +208,13 @@ void fli_readframe(FILE *f)
 			fli_brun();
 			break;
 		case 16:  // copy chunk
-			memcpy(viewbuffer,chunkbuf,64000);
+			memcpy(viewbuffer,chunkbuf,screenwidth*screenheight);
 			break;
 		case 11:  //  new palette
 			fli_readcolors();
 			break;
 		case 13:  //  clear (only 1 usually at beginning)
-			memset(viewbuffer,0,64000);
+			memset(viewbuffer,0,screenwidth*screenheight);
 			break;
 		}
 	}
@@ -214,7 +222,7 @@ void fli_readframe(FILE *f)
 
 /* check timer update (70/sec) 
     this is for loop optimization in watcom c */
-boolean CheckTime(int n1, int n2)
+qboolean CheckTime(int n1, int n2)
 {
 	if (n1<n2) 
 		return false;
@@ -228,7 +236,7 @@ boolean CheckTime(int n1, int n2)
      copy frame to screen
      reset timer
      dump out if keypressed or mousereleased */
-boolean playfli(char *fname,longint offset)
+qboolean playfli(char *fname,longint offset)
 {
 	FILE    *f;
 	longint delay;
@@ -237,11 +245,11 @@ boolean playfli(char *fname,longint offset)
 		return false;
 
 	newascii=false;
-	chunkbuf=(byte *)malloc(64000);
+	chunkbuf=(byte *)malloc(screenwidth*screenheight);
 	if (chunkbuf==NULL) 
 		MS_Error("PlayFLI: Out of Memory with ChunkBuf!");
 
-	memset(screen,0,64000);
+	memset(screen,0,screenwidth*screenheight);
 	VI_FillPalette(0,0,0);
 
 	f=fopen(fname,"rb");
@@ -259,7 +267,7 @@ boolean playfli(char *fname,longint offset)
 		fli_readframe(f);
 
 		while (!CheckTime(timecount,delay)) ;  // wait
-			memcpy(screen,viewbuffer,64000);       // copy
+			memcpy(screen,viewbuffer,screenwidth*screenheight);       // copy
 	}
 
 	fclose(f);
@@ -267,7 +275,7 @@ boolean playfli(char *fname,longint offset)
 
 	if (currentfliframe<header.nframes) // user break
 	{
-		memset(screen,0,64000);
+		memset(screen,0,screenwidth*screenheight);
 		return false;
 	}
 	else

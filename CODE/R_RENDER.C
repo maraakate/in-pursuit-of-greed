@@ -100,7 +100,7 @@ int      *flattranslation;       // global animation tables
 int      *walltranslation;
 int      spritelump, walllump, flatlump;
 int      numsprites, numwalls, numflats;
-boolean  doortile;               // true if the tile being renderd has a door
+qboolean  doortile;               // true if the tile being renderd has a door
 int      adjacentx[4]= {  0, 1, 0, -1 };
 int      adjacenty[4]= { -1, 0, 1,  0 };
 entry_t  entries[MAXENTRIES], *entry_p;
@@ -158,7 +158,7 @@ vertex_t *TransformVertex(int tilex, int tiley)
  }
 
 
-boolean ClipEdge(void)
+qboolean ClipEdge(void)
 /* Sets p1->px and p2->px correctly for Z values < MINZ
    Returns false if entire edge is too close or far away */
 {

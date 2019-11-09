@@ -27,15 +27,15 @@
 
 #define TANANGLES      8192  // one quadrant
 #define FINESHIFT      5
-#define MAXVISVERTEXES 1536  // max tile corners visible at once
+#define MAXVISVERTEXES 1536*4  /* FS: Was 1536 */ // max tile corners visible at once
 
 // for spans
-#define MAXSPANS       4096
+#define MAXSPANS       4096*8 /* FS: Was 4096 */
 #define ZSHIFT         12
 #define ZTOFRAC        4                 // shift the Z into frac position
 #define ZMASK          (0xfffff<<ZSHIFT) // 20 bits
 #define SPANMASK       0x000000fff       // 12 bits
-#define MAXPEND        3072
+#define MAXPEND        3072*8 /* FS: Was 3072 */
 #define MAXAUTO        (16*16)
 
  /* flags */
@@ -115,7 +115,7 @@ extern vertex_t    *p1, *p2;
 extern int         xclipl, xcliph;    // clip window for current tile
 extern int         tilex, tiley;      // coordinates of the tile being rendered
 extern int         mapspot;           // tiley*MAPSIZE+tilex
-extern boolean     doortile;          // true if the tile being renderd has a door
+extern qboolean     doortile;          // true if the tile being renderd has a door
 extern fixed_t     tangents[TANANGLES *2];
 extern fixed_t     sines[TANANGLES *5];
 extern int         backtangents[TANANGLES*2];
@@ -194,26 +194,26 @@ void     MapRow(void);
 void     DrawSpans(void);
 void     MS_Error(char *error, ...);
 
-
-#pragma aux ScalePost       "*" parm [] modify [edi esi ebx];
-#pragma aux ScaleMaskedPost "*" parm [] modify [edi esi ebx];
-#pragma aux MapRow          "*" parm [] modify [edi esi ebx];
-#pragma aux sp_dest         "*";
-#pragma aux sp_source       "*";
-#pragma aux sp_colormap     "*";
-#pragma aux sp_frac         "*";
-#pragma aux sp_fracstep     "*";
-#pragma aux sp_count        "*";
-#pragma aux sp_loopvalue    "*";
-#pragma aux mr_xfrac        "*";
-#pragma aux mr_yfrac        "*";
-#pragma aux mr_xstep        "*";
-#pragma aux mr_ystep        "*";
-#pragma aux mr_count        "*";
-#pragma aux mr_picture      "*";
-#pragma aux mr_colormap     "*";
-#pragma aux mr_dest         "*";
-#pragma aux actionhook      "*";
-
-#endif
+#ifdef __WATCOMC__
+	#pragma aux ScalePost       "*" parm [] modify [edi esi ebx];
+	#pragma aux ScaleMaskedPost "*" parm [] modify [edi esi ebx];
+	#pragma aux MapRow          "*" parm [] modify [edi esi ebx];
+	#pragma aux sp_dest         "*";
+	#pragma aux sp_source       "*";
+	#pragma aux sp_colormap     "*";
+	#pragma aux sp_frac         "*";
+	#pragma aux sp_fracstep     "*";
+	#pragma aux sp_count        "*";
+	#pragma aux sp_loopvalue    "*";
+	#pragma aux mr_xfrac        "*";
+	#pragma aux mr_yfrac        "*";
+	#pragma aux mr_xstep        "*";
+	#pragma aux mr_ystep        "*";
+	#pragma aux mr_count        "*";
+	#pragma aux mr_picture      "*";
+	#pragma aux mr_colormap     "*";
+	#pragma aux mr_dest         "*";
+	#pragma aux actionhook      "*";
+#endif // __WATCOMC__
+#endif // R_REFDEF_H
 

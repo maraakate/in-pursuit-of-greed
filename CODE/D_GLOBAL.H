@@ -19,13 +19,19 @@
 #ifndef GLOBAl_H
 #define GLOBAL_H
 
+#ifdef _WIN32
+#include <Windows.h>
+
+#pragma warning (disable:4996)
+#endif // _WIN32
+
 //#define PARMCHECK
 //#define VALIDATE
 
 typedef unsigned char byte;
 typedef unsigned short word;
 typedef unsigned long longint;
-typedef enum {false,true} boolean;
+typedef enum {false,true} qboolean;
 
 #endif
 

@@ -24,6 +24,9 @@
 #include <MALLOC.H>
 #include <TIME.H>
 #include <IO.H>
+#ifdef _WIN32
+#include <TCHAR.H>
+#endif // _WIN32
 #include "d_global.h"
 #include "d_disk.h"
 #include "d_misc.h"
@@ -45,7 +48,7 @@
 #elif defined(GAME3)
 	#define VERSION     "1.000.P3"
 #else
-	#define VERSION     "1.000.040"
+	#define VERSION     "1.000.042"
 #endif // GAME1
 
 #define DEMOVERSION "7.0"
@@ -197,12 +200,15 @@ char *charinfo[5][27]=  // character profiles
 /**** VARIABLES ****/
 
 byte    colors[768];
-boolean nointro, nextchar, nomovies, win9x;
+qboolean nointro, nextchar, nomovies, win9x;
 extern  SoundCard SC;
-extern  boolean redo;
+extern  qboolean redo;
 int     cdr_drivenum;
 char	com_gamedir[12]; /* FS */
 int		cfgVrhelmet;
+#ifdef _WIN32
+HWND	Window_Handle;
+#endif // _WIN32
 
 /**** FUNCTIONS ****/
 
@@ -222,15 +228,25 @@ void loadscreen(char *s)
 	CA_FreeLump(i+1);
 }
 
-boolean CheckTime(int n1, int n2);
+qboolean CheckTime(int n1, int n2);
 
 void Wait(longint time)
 {
+#ifdef _WIN32
+	longint t;
+ 	MSG		msg;
+
+	t = timecount + time;
+	while ( !CheckTime(timecount,t) ) 
+		if ( PeekMessage(&msg,NULL,0,0,PM_REMOVE) ) 
+			DispatchMessage(&msg);
+#else
 	longint t;
 
 	t=timecount+time;
 
 	while (!CheckTime(timecount,t)) ;
+#endif // _WIN32
 }
 
 void ShowPortrait(int n)
@@ -307,21 +323,21 @@ void DoIntroMenu(void)
 	byte *temp, oldcolors[768];
 
 	memcpy(oldcolors,colors,768);
-	temp=(byte *)malloc(64000);
+	temp=(byte *)malloc(screenwidth*screenheight);
 	if (temp==NULL)
 		MS_Error("DoIntroMenu: No memory for temp screen");
-	memcpy(temp,screen,64000);
-	memset(screen,0,64000);
+	memcpy(temp,screen,screenwidth*screenheight);
+	memset(screen,0,screenwidth*screenheight);
 	VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
 	player.timecount=timecount;
 	ShowMenu(0);
 
 	if (!quitgame && !gameloaded)
 	{
-		memset(screen,0,64000);
+		memset(screen,0,screenwidth*screenheight);
 		memcpy(colors,oldcolors,768);
 		VI_SetPalette(colors);
-		memcpy(screen,temp,64000);
+		memcpy(screen,temp,screenwidth*screenheight);
 	}
 
 	free(temp);
@@ -331,7 +347,7 @@ void DoIntroMenu(void)
 	keyboardDelay=timecount+KBDELAY;
 }
 
-boolean CheckDemoExit(void)
+qboolean CheckDemoExit(void)
 {
 	if (activatemenu)
 	{
@@ -786,6 +802,7 @@ void checkexit()
 
 int isCDROM(char drive)
 {
+#ifdef __WATCOMC__
 	union REGS regs;
 
 	drive-='A';
@@ -803,13 +820,18 @@ int isCDROM(char drive)
 		return 0;
 
 	return 1;
+#else
+	return 0;
+#endif // __WATCOMC__
 }
 
 void CheckCDROM(void)
 {
+#ifdef __WATCOMC__
 	char drive;
 	struct find_t ffblk;
 	char buffer[80];
+#endif // __WATCOMC__
 	FILE *f;
 
 	if (MS_CheckParm("nocdromcheck"))
@@ -831,6 +853,7 @@ void CheckCDROM(void)
 		return;
 	}
 
+#ifdef __WATCOMC__
 	for (drive='A';drive<='Z';drive++)
 	{
 		if (isCDROM(drive))
@@ -851,12 +874,14 @@ void CheckCDROM(void)
 		MS_Error("CheckCDROM: In Pursuit of Greed CDROM not found!");
 	sprintf(com_gamedir, "%c:\\", cdr_drivenum+'A');
 	printf("Drive %s\n",com_gamedir);
- }
-
+#else
+	nomovies = true; /* FS: TODO FIXME */
+#endif // __WATCOMC__
+}
 
 void LoadData(void)
 {
-	boolean netplay=false;
+	qboolean netplay=false;
 	int     parm;
 	longint netaddr;
 
@@ -892,6 +917,7 @@ void LoadData(void)
 	}
 	InitSound();
 
+#ifdef __WATCOMC__
 	/* FS: Quick toggles */
 	cfgVrhelmet = SC.vrhelmet;
 	if (MS_CheckParm("simuleyes"))
@@ -911,6 +937,10 @@ void LoadData(void)
 			MS_Error("Error: SimulEyes VR not supported under Windows 9x!\n");
 		printf("VRHelmet: SimulEyes VR\n");
 	}
+#else
+	cfgVrhelmet = SC.vrhelmet;
+	SC.vrhelmet = 0;
+#endif // __WATCOMC__
 
 	INT_Setup();
 	checkexit();
@@ -925,6 +955,7 @@ void LoadData(void)
 
 int GetFreeMem(void)
 {
+#ifdef __WATCOMC__
 	struct
 	{
 		int LargestBlock;
@@ -948,8 +979,12 @@ int GetFreeMem(void)
 	r.x.edi=FP_OFF(&fm);
 	int386(0x31,&r,&r);
 	return fm.FreeLinear*4096;
+#else
+	return 0; /* FS: TODO FIXME */
+#endif // __WATCOMC__
 }
 
+#ifdef __WATCOMC__
 void CheckFreeMem(void)
 {
 	struct
@@ -1004,7 +1039,9 @@ static void Sys_DetectWin9x (void) /* FS: From Quake 1 */
 		printf("Warning! Microsoft Windows 9x detected.\n");
 	}
 }
+#endif // __WATCOMC__
 
+#ifndef _WIN32
 void main(int argc, char *argv[])
 {
 	my_argc=argc;
@@ -1111,3 +1148,164 @@ restart:
 	while (kbhit())
 		getch();
 }
+#endif // !_WIN32
+
+#ifdef _WIN32
+void startup()
+{
+	nointro = true;
+
+	LoadData();
+
+restart:
+
+	if (nointro)
+	{
+		redo = false;
+		VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
+		newplayer(0,0,2);
+		maingame();
+	}
+	else 
+		intro();
+
+	if (!quitgame)
+	{
+		maingame();
+		if ( redo )
+			goto restart;
+	}
+	else
+		StopMusic();
+
+	INT_Shutdown();
+}
+
+LRESULT CALLBACK WndProc(HWND hWnd,UINT message,WPARAM uParam,LPARAM lParam)
+{
+    HDC			hdc;
+    PAINTSTRUCT ps;
+
+    switch (message) 
+	{
+		case WM_PAINT:
+			hdc = BeginPaint(hWnd, &ps);
+			VI_ResetPalette();
+			VI_BlitView();
+			EndPaint(hWnd, &ps);
+			break;
+
+		case WM_CLOSE:
+			quitgame = true;
+		break;
+
+		case WM_DESTROY:
+			PostQuitMessage(0);
+		break;
+
+		default:
+			return (DefWindowProc(hWnd, message, uParam, lParam));
+    }
+
+    return (0);
+}
+
+
+BOOL InitApplication(HINSTANCE hInstance)
+{
+    WNDCLASS	wc;
+	ATOM		atom;
+
+    wc.style = 0;
+    wc.lpfnWndProc = (WNDPROC)WndProc;
+    wc.cbClsExtra = 0;
+    wc.cbWndExtra = 0;
+    wc.hInstance = hInstance;
+    wc.hIcon = NULL;
+    wc.hCursor = NULL;
+    wc.hbrBackground = (HBRUSH)GetStockObject(BLACK_BRUSH);
+    wc.lpszMenuName = NULL;
+    wc.lpszClassName = "Greed";
+
+    atom = RegisterClass(&wc);
+    return atom != 0 ? true : false;
+}
+
+
+BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
+{
+	RECT rc;	// Called in GetClientRect()
+	unsigned long	stylebits;
+	unsigned long	exstyle;
+
+	rc.left = 0;
+	rc.right = 640;
+	rc.top = 0;
+	rc.bottom = 400;
+
+	exstyle = WS_EX_TOPMOST;
+	stylebits = WS_VISIBLE|WS_POPUP;
+
+	AdjustWindowRect(&rc, stylebits, false);
+
+//	AdjustWindowRect(&rc,WS_VISIBLE,FALSE);
+
+	rc.right -= rc.left;
+	rc.bottom -= rc.top;
+	rc.top = 0;
+	rc.left = 0;
+
+	// Use the default window settings.
+/*
+	Window_Handle = CreateWindow(
+		"Greed",
+		"Greed",
+		WS_VISIBLE | WS_OVERLAPPED,
+		rc.left,
+		rc.top,
+		rc.right,
+		rc.bottom,
+		NULL,
+		NULL,
+		hInstance,
+		NULL );
+*/
+	Window_Handle = CreateWindowEx(exstyle, "Greed", "Greed", stylebits, rc.left, rc.top, rc.right, rc.bottom, NULL, NULL, hInstance, NULL);
+	if ( Window_Handle == 0 )    // Check whether values returned by CreateWindow() are valid.
+		return (FALSE);
+	
+    ShowWindow(Window_Handle,SW_SHOW);
+    UpdateWindow(Window_Handle);
+
+    return(TRUE);                  // Window handle hWnd is valid.
+}
+
+
+int WINAPI WinMain (HINSTANCE hInstance,HINSTANCE hPrevInstance,LPTSTR lpCmdLine,int nCmdShow)
+{
+	HWND hGenWnd = NULL;
+
+	//Check if Generic.exe is running. If it's running then focus on the window
+	hGenWnd = FindWindow("Greed","Greed");	
+	if (hGenWnd) 
+	{
+		SetForegroundWindow(hGenWnd);    
+		return 0;
+	}
+
+    if ( hPrevInstance == 0 ) 
+	{
+		if ( InitApplication(hInstance) == FALSE )
+			return(FALSE);
+    }
+
+    if ( InitInstance(hInstance, nCmdShow) == FALSE )
+		return(FALSE);
+
+	startup();
+
+	DestroyWindow(Window_Handle);
+
+    return 0;
+}
+#endif // __WIN32

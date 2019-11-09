@@ -23,6 +23,9 @@
 #include <IO.H>
 #include <FCNTL.H>
 #include <TIME.H>
+#ifdef _WIN32
+#include <sys/stat.h>
+#endif // _WIN32
 #include "d_disk.h"
 #include "d_global.h"
 #include "r_refdef.h"
@@ -50,11 +53,11 @@ extern char	com_gamedir[12]; /* FS */
 
 longint levelscore;
 
-boolean gameloading, eventloading;
+qboolean gameloading, eventloading;
 
 int startlocations[MAXSTARTLOCATIONS][2];
 
-extern boolean redo, nointro;
+extern qboolean redo, nointro;
 extern int fxtimecount;
 extern SoundCard SC;
 
@@ -345,14 +348,19 @@ void LoadTextures(void)
     }
  wallposts=malloc((size_t)(numwalls+1)*64*4);
  UpdateWait();
- for (i=0;i<numwalls-1;i++)
-  {
-   wall=lumpmain[walllump+i+1];
-   base=wall+65*2;
-   size=*wall*4;
-   for (x=0;x<64;x++)
-    wallposts[i*64+x]=base+size*x;
-   }
+
+	for ( i = 0 ; i < numwalls - 1 ; i++ )
+	{
+		wall = lumpmain[walllump + i + 1];
+		if ( wall )
+		{
+			base = wall + 65 * 2;
+			size = *wall * 4;
+			for ( x = 0 ; x < 64 ; x++ )
+				wallposts[i * 64 + x] = base + size * x;
+		}
+	}
+
  UpdateWait();
  for(i=1;i<numflats;i++) CA_FreeLump(flatlump+i);
  UpdateWait();
@@ -446,7 +454,13 @@ void LoadNewMap(int lump)
  else
   {
    fname=infotable[lump].nameofs + (char *)infotable;
-   if ((f=open(fname,O_RDONLY|O_BINARY,S_IREAD))==-1) MS_Error("LoadNewMap: Can't open %s!",fname);
+#ifdef _WIN32
+		if ((f=_open(fname,O_RDONLY|O_BINARY,S_IREAD))==-1)
+			MS_Error("LoadNewMap: Can't open %s!",fname);
+#else
+		if ((f=open(fname,O_RDONLY|O_BINARY,S_IREAD))==-1)
+			MS_Error("LoadNewMap: Can't open %s!",fname);
+#endif // _WIN32
    UpdateWait();
    read(f,northwall,MAPROWS*MAPCOLS);
    UpdateWait();
@@ -704,24 +718,28 @@ void loadweapon(int n)
    }
  }
 
-
-void ResetScalePostWidth (int NewWindowWidth)
 /* this must be updated if the scalepost or scalemaskedpost are changed
    the increment is size of each replicated asm block
    the offset is the location of the line to draw the pixel
 
    *note: runtime change of code!! */
+void ResetScalePostWidth (int NewWindowWidth)
 {
- int i;
- byte *bptr;
+#ifdef __WATCOMC__
+	int i;
+	byte *bptr;
 
- bptr=GetScaleRoutines();
- for(i=MAX_VIEW_HEIGHT;i>1;i--,bptr+=21)
-  *(int *)(bptr+17)=(i - 1) * -NewWindowWidth;
- bptr=GetMScaleRoutines ();
- for(i=MAX_VIEW_HEIGHT;i>1;i--,bptr+=30)
-  *(int *)(bptr+26)=(i - 1) * -NewWindowWidth;
- }
+	bptr=GetScaleRoutines();
+
+	for(i=MAX_VIEW_HEIGHT;i>1;i--,bptr+=21)
+		*(int *)(bptr+17)=(i - 1) * -NewWindowWidth;
+
+	bptr=GetMScaleRoutines ();
+
+	for(i=MAX_VIEW_HEIGHT;i>1;i--,bptr+=30)
+		*(int *)(bptr+26)=(i - 1) * -NewWindowWidth;
+#endif // __WATCOMC__
+}
 
 
 void ChangeViewSize(byte MakeLarger)
@@ -730,9 +748,9 @@ void ChangeViewSize(byte MakeLarger)
 
  if (SC.vrhelmet==1)
   {
-   if (MakeLarger && viewSizes[(currentViewSize+1)*2]!=320)
+   if (MakeLarger && viewSizes[(currentViewSize+1)*2]!=screenwidth)
     return;
-   else if (!MakeLarger && viewSizes[(currentViewSize-1)*2]!=320)
+   else if (!MakeLarger && viewSizes[(currentViewSize-1)*2]!=screenwidth)
     return;
    }
  lastviewsize=currentViewSize;
@@ -756,7 +774,7 @@ void ChangeViewSize(byte MakeLarger)
    windowLeft=viewLoc[currentViewSize*2];
    windowTop=viewLoc[currentViewSize*2+1];
    windowSize=windowHeight*windowWidth;
-   viewLocation=(int)screen+windowTop*320+windowLeft;
+   viewLocation=(int)screen+windowTop*screenwidth+windowLeft;
    SetViewSize(windowWidth,windowHeight);
    ResetScalePostWidth(windowWidth);
    InitWalls();
@@ -764,7 +782,7 @@ void ChangeViewSize(byte MakeLarger)
  resetdisplay();
  if (currentViewSize>=5)
   {
-   memset(screen,0,64000);
+   memset(screen,0,screenwidth*screenheight);
    VI_DrawPic(4,149,statusbar[2]);
    }
  if (currentViewSize>=4) VI_DrawMaskedPic(0,0,statusbar[3]);
@@ -1453,7 +1471,7 @@ void EndGame1(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("SOFTLOGO");
  VI_FadeIn(0,256,colors,48);
@@ -1464,7 +1482,7 @@ void EndGame1(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("CREDITS1");
  VI_FadeIn(0,256,colors,48);
@@ -1475,7 +1493,7 @@ void EndGame1(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("CREDITS2");
  VI_FadeIn(0,256,colors,48);
@@ -1486,7 +1504,7 @@ void EndGame1(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("CREDITS3");
  VI_FadeIn(0,256,colors,48);
@@ -1497,7 +1515,7 @@ void EndGame1(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  redo=true;
  }
@@ -1546,7 +1564,7 @@ void EndGame2(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("SOFTLOGO");
  VI_FadeIn(0,256,colors,48);
@@ -1557,7 +1575,7 @@ void EndGame2(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("CREDITS1");
  VI_FadeIn(0,256,colors,48);
@@ -1568,7 +1586,7 @@ void EndGame2(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("CREDITS2");
  VI_FadeIn(0,256,colors,48);
@@ -1579,7 +1597,7 @@ void EndGame2(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("CREDITS3");
  VI_FadeIn(0,256,colors,48);
@@ -1590,7 +1608,7 @@ void EndGame2(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  redo=true;
  }
@@ -1661,7 +1679,7 @@ void EndGame3(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("SOFTLOGO");
  VI_FadeIn(0,256,colors,48);
@@ -1672,7 +1690,7 @@ void EndGame3(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("CREDITS1");
  VI_FadeIn(0,256,colors,48);
@@ -1683,7 +1701,7 @@ void EndGame3(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("CREDITS2");
  VI_FadeIn(0,256,colors,48);
@@ -1694,7 +1712,7 @@ void EndGame3(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("CREDITS3");
  VI_FadeIn(0,256,colors,48);
@@ -1705,7 +1723,7 @@ void EndGame3(void)
    if (newascii) break;
    }
  VI_FadeOut(0,256,0,0,0,48);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  redo=true;
  }
@@ -1992,21 +2010,25 @@ void respawnplayer(void)
 void PlayerCommand(void);
 
 
-void MissionBriefing(int map, boolean inGame)
+void MissionBriefing(int map, qboolean inGame)
 {
  int pprimaries, psecondaries, i, tprimaries, tsecondaries, oldtimecount;
  char str[255], name[64];
  byte *scr;
+
+#ifdef _WIN32
+	return; /* FS: TODO FIXME */
+#endif
 
  if (netmode)
 	 return;
  if (MS_CheckParm("nointro") && !inGame) /* FS: Allow F5 presses to work with nointro parms */
 	 return;
 
- scr=(byte *)malloc(64000);
+ scr=(byte *)malloc(screenwidth*screenheight);
  if (scr==NULL)
   MS_Error("Error allocating MissonBriefing buffer");
- memcpy(scr,viewbuffer,64000);
+ memcpy(scr,viewbuffer,screenwidth*screenheight);
 
  oldtimecount=timecount;
 
@@ -2017,8 +2039,9 @@ void MissionBriefing(int map, boolean inGame)
   {
    VI_FillPalette(0,0,0);
 
-   loadscreen("BRIEF3");
-   VI_FadeIn(0,256,colors,64);
+	loadscreen("BRIEF3");
+	VI_BlitView();
+	VI_FadeIn(0,256,colors,64);
    Wait(70);
    newascii=false;
    for(fontbasecolor=0;fontbasecolor<9;++fontbasecolor)
@@ -2031,8 +2054,14 @@ void MissionBriefing(int map, boolean inGame)
       "HEAT AND MOTION SENSORS HAVE BEEN ADDED TO YOUR VISUAL ARRAY AS\n"
       "WELL AS AN AFT SENSORY SYSTEM, OR A.S.S. CAM, FOR CONTINUOUS\n"
       "REAR VIEW.");
+	 VI_BlitView();
      Wait(3);
      }
+
+   for (i = 0 ; i < screenheight ; i++ )
+	   memset(ylookup[i],i,screenwidth);
+   VI_BlitView();
+
    for(;;)
     {
      Wait(10);
@@ -2412,9 +2441,9 @@ void MissionBriefing(int map, boolean inGame)
    }
 
 end:
- memcpy(viewbuffer,scr,64000);
+ memcpy(viewbuffer,scr,screenwidth*screenheight);
  free(scr);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
  VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
  timecount=oldtimecount;
  }

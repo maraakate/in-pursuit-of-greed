@@ -67,7 +67,7 @@ void DemandLoadMonster(int lump, int num)
  }
 
 
-scaleobj_t *SpawnSprite(int value, fixed_t x, fixed_t y, fixed_t z,fixed_t zadj,int angle,int angle2,boolean active,int spawnid)
+scaleobj_t *SpawnSprite(int value, fixed_t x, fixed_t y, fixed_t z,fixed_t zadj,int angle,int angle2,qboolean active,int spawnid)
 {
  scaleobj_t  *sprite_p=0, *s;
  doorobj_t   *door_p;

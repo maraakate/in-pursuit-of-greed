@@ -132,6 +132,8 @@ int SVRDosGetOptions (SVRDosOption_t FAR * lpOptions);
 }
 #endif
 
+#ifdef __WATCOMC__
 #pragma library (SVRDOS4S);
+#endif // __WATCOMC__
 
 #endif

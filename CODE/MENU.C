@@ -165,7 +165,7 @@ pic_t   *menuscreen;
 int     menulevel, menucursor, menucurloc, menumaincursor, identity, waitanim,
 	saveposition;
 longint timedelay;
-boolean quitmenu, menuexecute, downlevel, goright, goleft, waiting;
+qboolean quitmenu, menuexecute, downlevel, goright, goleft, waiting;
 char    savedir[MAXSAVEGAMES][21];
 pic_t   *waitpics[4];
 extern  SoundCard SC;
@@ -191,15 +191,15 @@ void VI_DrawMaskedPic2(int x, int y, pic_t  *pic)
    }
  while (height--)
   {
-   if (y<200)
+   if (y<screenheight)
     {
      dest=ylookup[y]+x;
-     source2=y*320+x+viewbuffer;
+     source2=y*screenwidth+x+viewbuffer;
      xcor=x;
      width=pic->width;
      while (width--)
       {
-       if (xcor>=0 && xcor<=319 && *source) *dest=*source;
+       if (xcor>=0 && xcor<=(screenwidth-1) && *source) *dest=*source;
 	else *dest=*source2;
        xcor++;
        source++;
@@ -215,22 +215,22 @@ void VI_DrawMaskedPic2(int x, int y, pic_t  *pic)
 void MenuCommand(void);
 
 
-boolean ShowQuit(void (*kbdfunction)(void))
+qboolean ShowQuit(void (*kbdfunction)(void))
 {
  longint animtime, droptime;
  int     anim, y, i, lump;
  short   mx, my;
  pic_t   *pics[3];
  char    c;
- boolean result;
+ qboolean result;
  byte    *scr;
 
  INT_TimerHook(NULL);
- scr=(byte *)malloc(64000);
+ scr=(byte *)malloc(screenwidth*screenheight);
  if (scr==NULL) MS_Error("Error allocating ShowQuit buffer");
  MouseHide();
- memcpy(scr,viewbuffer,64000);
- memcpy(viewbuffer,screen,64000);
+ memcpy(scr,viewbuffer,screenwidth*screenheight);
+ memcpy(viewbuffer,screen,screenwidth*screenheight);
  MouseShow();
  if (netmode) TimeUpdate();
  lump=CA_GetNamedNum("quit");
@@ -274,7 +274,7 @@ boolean ShowQuit(void (*kbdfunction)(void))
      }
    if (timecount>=droptime && y<67)
     {
-     if (y>=0) memcpy(ylookup[y],viewbuffer+320*y,640);
+     if (y>=0) memcpy(ylookup[y],viewbuffer+screenwidth*y,screenwidth*2);
      y+=2;
      droptime=timecount+1;
      VI_DrawMaskedPic2(111,y,pics[anim]);
@@ -294,13 +294,13 @@ boolean ShowQuit(void (*kbdfunction)(void))
   else result=false;
  droptime=timecount;
  animtime=timecount;
- if (!SC.animation || netmode) y=200;
+ if (!SC.animation || netmode) y=screenheight;
  MouseHide();
  while (y<199)
   {
    if (timecount>=droptime)
     {
-     if (y>=0) memcpy(ylookup[y],viewbuffer+320*y,640);
+     if (y>=0) memcpy(ylookup[y],viewbuffer+screenwidth*y,screenwidth*2);
      y+=2;
      droptime=timecount+1;
      VI_DrawMaskedPic2(111,y,pics[anim]);
@@ -313,8 +313,8 @@ boolean ShowQuit(void (*kbdfunction)(void))
      VI_DrawMaskedPic2(111,y,pics[anim]);
      }
    }
- memcpy(screen,viewbuffer,64000);
- memcpy(viewbuffer,scr,64000);
+ memcpy(screen,viewbuffer,screenwidth*screenheight);
+ memcpy(viewbuffer,scr,screenwidth*screenheight);
  for(i=0;i<3;i++) CA_FreeLump(lump+i);
  MouseShow();
  free(scr);
@@ -689,7 +689,7 @@ void ShowMenuLevel(int level)
 
 void GetSavedName(int menucursor)
 {
- boolean done;
+ qboolean done;
  int     cursor, i;
 
  MouseHide();
@@ -932,7 +932,7 @@ void MenuAnimate(void)
  longint waittime;
 
  if (netmode) return;
- memcpy(viewbuffer,screen,64000);
+ memcpy(viewbuffer,screen,screenwidth*screenheight);
  lump=CA_GetNamedNum("menuanim");
  for(i=0;i<8;i++)
   frames[i]=CA_CacheLump(lump+i);
@@ -1044,10 +1044,10 @@ void ShowMenu(int n)
 	lock_region((void near *)MenuCommand,(char *)MenuStub - (char near *)MenuCommand);
 	INT_TimerHook(MenuCommand);
 
-	scr=(byte *)malloc(64000);
+	scr=(byte *)malloc(screenwidth*screenheight);
 	if (scr==NULL)
 		MS_Error("ShowMenu: Out of Memory!");
-	memcpy(scr,screen,64000);
+	memcpy(scr,screen,screenwidth*screenheight);
 	if (SC.animation)
 		MenuAnimate();
 	MouseShow();
@@ -1085,7 +1085,7 @@ void ShowMenu(int n)
 	} while (!quitmenu);
 
 	MouseHide();
-	memcpy(screen,scr,64000);
+	memcpy(screen,scr,screenwidth*screenheight);
 	free(scr);
 
 	if (gameloaded)
@@ -1116,11 +1116,11 @@ void ShowHelp(void)
 {
  byte *s;
 
- s=(byte *)malloc(64000);
+ s=(byte *)malloc(screenwidth*screenheight);
  if (s==NULL) MS_Error("Error Allocating in ShowHelp");
- memcpy(s,screen,64000);
+ memcpy(s,screen,screenwidth*screenheight);
  VI_FillPalette(0,0,0);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("INFO1");
  VI_SetPalette(colors);
@@ -1132,7 +1132,7 @@ void ShowHelp(void)
    if (newascii) break;
    }
  VI_FillPalette(0,0,0);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
 #ifdef DEMO
  loadscreen("INFO2");
@@ -1145,7 +1145,7 @@ void ShowHelp(void)
    if (newascii) break;
    }
  VI_FillPalette(0,0,0);
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
 
  loadscreen("INFO3");
  VI_SetPalette(colors);
@@ -1156,12 +1156,12 @@ void ShowHelp(void)
    if (netmode) TimeUpdate();
    if (newascii) break;
    }
- memset(screen,0,64000);
+ memset(screen,0,screenwidth*screenheight);
  VI_FillPalette(0,0,0);
 #endif
 
  VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
- memcpy(screen,s,64000);
+ memcpy(screen,s,screenwidth*screenheight);
  free(s);
  }
 
@@ -1169,7 +1169,7 @@ void ShowHelp(void)
 /**************************************************************************/
 
 
-boolean CheckPause()
+qboolean CheckPause()
 {
  if (netmode)
   {
@@ -1189,7 +1189,7 @@ void ShowPause(void)
  pic_t   *pics[4];
 
  INT_TimerHook(NULL);
- memcpy(viewbuffer,screen,64000);
+ memcpy(viewbuffer,screen,screenwidth*screenheight);
  lump=CA_GetNamedNum("pause");
  for(i=0;i<4;i++) pics[i]=CA_CacheLump(lump+i);
  timedelay=timecount+KBDELAY2;
@@ -1204,7 +1204,7 @@ void ShowPause(void)
   {
    if (timecount>=droptime && y<72)
     {
-     if (y>=0) memcpy(ylookup[y],viewbuffer+320*y,640);
+     if (y>=0) memcpy(ylookup[y],viewbuffer+screenwidth*y,screenwidth*2);
      y+=2;
      droptime=timecount+1;
      }
@@ -1216,14 +1216,14 @@ void ShowPause(void)
      }
    VI_DrawMaskedPic2(106,y,pics[anim]);
    }
- if (!SC.animation) y=200;
+ if (!SC.animation) y=screenheight;
  droptime=timecount;
  animtime=timecount;
  while (y<199)
   {
    if (timecount>=droptime)
     {
-     if (y>=0) memcpy(ylookup[y],viewbuffer+320*y,640);
+     if (y>=0) memcpy(ylookup[y],viewbuffer+screenwidth*y,screenwidth*2);
      y+=2;
      droptime=timecount+1;
      }
@@ -1235,7 +1235,7 @@ void ShowPause(void)
      }
    VI_DrawMaskedPic2(106,y,pics[anim]);
    }
- memcpy(screen,viewbuffer,64000);
+ memcpy(screen,viewbuffer,screenwidth*screenheight);
  for (i=0;i<4;i++)
   CA_FreeLump(lump+i);
  }
@@ -1246,7 +1246,7 @@ void StartWait(void)
 {
 	int i, lump;
 
-	memcpy(viewbuffer,screen,64000);
+	memcpy(viewbuffer,screen,screenwidth*screenheight);
 	lump=CA_GetNamedNum("wait");
 
 	for(i=0;i<4;i++)
@@ -1278,6 +1278,6 @@ void EndWait(void)
 	for(i=0;i<4;i++)
 		CA_FreeLump(lump+i);
 
-	memcpy(screen,viewbuffer,64000);
+	memcpy(screen,viewbuffer,screenwidth*screenheight);
 	waiting=false;
 }

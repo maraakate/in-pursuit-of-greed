@@ -123,10 +123,10 @@
 
 /**** VARIABLES ****/
 
-extern boolean keyboard[NUMCODES];
-extern boolean pause, capslock;
+extern qboolean keyboard[NUMCODES];
+extern qboolean pause, capslock;
 extern byte    lastscan;
-extern boolean timeractive, newascii;
+extern qboolean timeractive, newascii;
 extern longint timecount;
 extern int     scanbuttons[NUMBUTTONS];
 extern int     in_button[NUMBUTTONS];

@@ -80,7 +80,7 @@ char  *fliname[]=
   "TMPL_DIE.FLI",
   "KAAL_DIE.FLI",
   };
-extern boolean eventloading;
+extern qboolean eventloading;
 extern SoundCard SC;
 
 
@@ -101,7 +101,7 @@ void AddProcess(int n)
  }
 
 
-void Event(int eval,boolean netsend)
+void Event(int eval,qboolean netsend)
 {
  int        i, j;
  elevobj_t  *elev_p;
@@ -116,7 +116,7 @@ void Event(int eval,boolean netsend)
 // FILE *debug;
 
 
- if (netsend)
+ if (netsend && netmode)
   NetEvent(eval);
  if (eval<256)
   {
@@ -241,15 +241,17 @@ void Event(int eval,boolean netsend)
        }
      else if (zones[i].type==FLITYPE && eval>0 && !netmode)
       {
+#ifdef __WATCOMC__
        if (SC.vrhelmet==1)
 	{
 	 SVRDosSetRegistration(FALSE);
 	 SVRDosSetMode(SVR_320_200);
 	 vrscr=screen;
 	 screen=(byte*)0xA0000;
-	 for (j=0;j<SCREENHEIGHT;j++)
-	  ylookup[j]=screen+j*SCREENWIDTH;
+	 for (j=0;j<screenheight;j++)
+	  ylookup[j]=screen+j*screenwidth;
 	 }
+#endif // __WATCOMC__
 
 #ifdef DEMO
        playfli("GREED.BLO",infotable[CA_GetNamedNum(fliname[zones[i].endeval])].filepos);
@@ -280,14 +282,14 @@ void Event(int eval,boolean netsend)
        zones[i].eval=0;
        zones[i].type=-1;
        player.angst=0;
-
+#ifdef __WATCOMC__
        if (SC.vrhelmet==1)
 	{
 	 screen=vrscr;
-	 for (j=0;j<SCREENHEIGHT;j++)
-	  ylookup[j]=screen+j*SCREENWIDTH;
+	 for (j=0;j<screenheight;j++)
+	  ylookup[j]=screen+j*screenwidth;
 	 }
-
+#endif // __WATCOMC__
        }
      }
  }
@@ -298,7 +300,7 @@ void Process(void)
  int     count, index, x, y, mapspot;
  zone_t  *z;
  byte    *layer;
- boolean changed;
+ qboolean changed;
 
  count=numprocesses;
  index=-1;
@@ -374,7 +376,7 @@ void Process(void)
  }
 
 
-void LoadScript(int lump,boolean newgame)
+void LoadScript(int lump,qboolean newgame)
 {
  char       s[100], *fname, token[100];
  int        i, j, x, y, eval, line, etype, upper, lower, speed, result, endeval;

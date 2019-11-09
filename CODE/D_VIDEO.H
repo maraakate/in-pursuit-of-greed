@@ -81,22 +81,29 @@
 #define PEL_READ_ADR      0x3c7
 #define PEL_DATA          0x3c9
 #define SCREEN            0xa0000
-#define SCREENWIDTH       320
-#define SCREENHEIGHT      200
+#define MAXHEIGHT 1200
+extern int screenwidth;
+extern int screenheight;
 
 
 /**** VARIABLES ****/
 
+#ifdef __WATCOMC
 #pragma noalign (pic_t)
+#else
+#pragma pack(push,packing,1)
+#endif // __WATCOMC__
 typedef struct
 {
  short width, height;
  short orgx, orgy;
  byte  data;
  } pic_t;
-
+#ifdef _WIN32
+#pragma pack(pop,packing)
+#endif // _WIN32
 extern byte *screen;
-extern byte *ylookup[SCREENHEIGHT];
+extern byte *ylookup[MAXHEIGHT];
 extern byte *transparency;
 extern byte *translookup[255];
 extern int cfgVrhelmet;
@@ -125,9 +132,12 @@ void VI_DrawMaskedPic(int x,int y,pic_t  *pic);
 void VI_DrawMaskedPicToBuffer(int x,int y,pic_t *pic);
 void VI_DrawMaskedPicToBuffer2(int x,int y,pic_t *pic);
 void VI_DrawTransPicToBuffer(int x,int y,pic_t *pic);
+void VI_BlitView(void);
+void VI_ResetPalette(void);
 
+#ifdef __WATCOMC__
 #pragma aux VI_DrawMaskedPicToBuffer "*" parm [];
-
+#endif // __WATCOMC__
 
 #endif
 

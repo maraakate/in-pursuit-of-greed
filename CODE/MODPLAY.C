@@ -5,6 +5,10 @@
 #include <STDLIB.H>
 #include <STRING.H>
 #include <IO.H>
+#ifdef _WIN32
+#include <fcntl.h>
+#include <sys/stat.h>
+#endif // _WIN32
 #include "d_global.h"
 #include "d_misc.h"
 #include "d_disk.h"
@@ -32,16 +36,16 @@
 
 typedef struct cache_s
 {
- Sample *CSample; // sound effect data
- int    using;    // number of tracks using this sample
- int    sfx;      // sound effect number
- int    usage;    // how many times this sample used
- } cache_t;
+	Sample *CSample; // sound effect data
+	int    using;    // number of tracks using this sample
+	int    sfx;      // sound effect number
+	int    usage;    // how many times this sample used
+} cache_t;
 
 
 /**** VARIABLES ****/
 
-boolean   MusicPresent, MusicPlaying, MusicSwapChannels;
+qboolean   MusicPresent, MusicPlaying, MusicSwapChannels;
 SoundCard SC;
 DSM       *M;
 int       MusicError, EffectChan, CurrentChan, FXLump;
@@ -59,35 +63,166 @@ int       effecttracks;
 
 /**** FUNCTIONS ****/
 
+#ifdef _WIN32
+Driver _SBDriver;
+Driver _PASDriver;
+Driver _WSSDriver;
+Driver _GUSDriver;
+int dError = 0;
+char *dErrorMsg[128] = {0};
+
+int dLoadSetup(SoundCard *SC, char *Filename)
+{
+    int Handle;
+    if ((Handle = _open(Filename,O_RDONLY|O_BINARY)) < 0)
+        return 1;
+    if (read(Handle,SC,sizeof(SoundCard)) != sizeof(SoundCard)) {
+        close(Handle);
+        return 1;
+    }
+    close(Handle);
+    return 0;
+}
+
+int dSaveSetup(SoundCard *SC, char *Filename)
+{
+    int Handle;
+    if ((Handle = _open(Filename,O_CREAT|O_WRONLY|O_BINARY,_S_IREAD | _S_IWRITE )) < 0)
+        return 1;
+    if (write(Handle,SC,sizeof(SoundCard)) != sizeof(SoundCard)) {
+        close(Handle);
+        return 1;
+    }
+    close(Handle);
+    return 0;
+}
+
+int dInit (SoundCard *SC)
+{
+	return 0;
+}
+
+int dDone (void)
+{
+	return 0;
+}
+
+qboolean dAutoDetect (SoundCard *SC)
+{
+	return false;
+}
+
+void dRegisterDriver(Driver *DriverPtr)
+{
+}
+
+void dPoll (void)
+{
+}
+
+void dFreeModule (DSM *MusicPtr)
+{
+}
+
+int dPlayMusic (DSM *MusicPtr)
+{
+	return 0;
+}
+
+MHdr *dGetMusicStruc (void)
+{
+	return NULL;
+}
+
+void dSetMusicVolume (int Volume)
+{
+}
+
+void dSetSoundVolume(int Volume)
+{
+}
+
+void dStopMusic (void)
+{
+}
+
+DSM *dImportModule(char *Filename, int Form)
+{
+	return NULL;
+}
+
+int dGetMusicStatus (void)
+{
+	return PS_STOPPED;
+}
+
+void dSetupVoices (int NumVoices, int MasterVolume)
+{
+}
+
+void dPlayVoice (int Voice, Sample *SampPtr)
+{
+}
+
+void dSetVoiceFreq (int Voice, int Freq)
+{
+}
+
+void dSetVoiceBalance (int Voice, int Balance)
+{
+}
+
+void dSetVoiceVolume (int Voice, int Volume)
+{
+}
+
+void dStopVoice (int Voice)
+{
+}
+
+Sample *dLoadSampleFile (int Handle, long length)
+{
+	return NULL;
+}
+
+void dFreeSample (Sample *SamplePtr)
+{
+}
+#endif // _WIN32
+
 void StopMusic(void)
 {
- int i;
+	int i;
 
- if (MusicError)
-  return;
- if (MusicPlaying)
-  {
-   if (!netmode)
-    for(i=MusicVol;i>0;i-=3)              /* fade out */
-     {
-      if (i<0) i=0;
-      dSetMusicVolume(i);
-      Wait(1);
-      }
-   dStopMusic();
-   MusicPlaying=false;
-   dFreeModule(M);
-   }
- if (netmode)
-  NetGetData();
- }
+	if (MusicError)
+		return;
 
+	if (MusicPlaying)
+	{
+		if (!netmode)
+		{
+			for(i=MusicVol;i>0;i-=3)              /* fade out */
+			{
+				if (i<0)
+					i=0;
+			  	dSetMusicVolume(i);
+				Wait(1);
+			}
+			dStopMusic();
+			MusicPlaying=false;
+			dFreeModule(M);
+		}
+	}
+
+	if (netmode)
+		NetGetData();
+}
 
 void InitSound(void)
 {
 	int     i;
 	fixed_t s, sfrac;
-	boolean autodetect, noconfig;
+	qboolean autodetect, noconfig;
 
 	MusicPresent=false;
 	dRegisterDrivers();
@@ -244,261 +379,334 @@ void InitSound(void)
 	SetVolumes(SC.musicvol,SC.sfxvol);
 }
 
-
 Sample *GetCache(int n,int chan)
 {
- int  index, min, minindex;
+	int  index, min, minindex;
 
- chan-=M->Header.NumTracks;
- index=0;
- while (index<CacheSize && Cache[index].sfx!=n) index++; // look for duplicate
- if (index==CacheSize)
-  {
-   min=0x7FFFFFFF;
-   minindex=0x7FFFFFFF;
-   for(index=0;index<CacheSize;index++)
-    if (Cache[index].using==0 && Cache[index].usage<min)
-     {
-      min=Cache[index].usage;
-      minindex=index;
-      }
-   if (minindex==0x7FFFFFFF) MS_Error("GetCache: No minimum Using");
-   index=minindex;
-   }
- if (Cache[index].sfx==n)
-  {
-   Cache[index].using++;
-   CacheIndex[chan]=index;
-   if (Cache[index].usage<32) Cache[index].usage++; // have to limit (otherwise full of weapon sounds)
-   }
- else
-  {
-   if (Cache[index].CSample) dFreeSample(Cache[index].CSample);
-   Cache[index].sfx=n;
-   lseek(cachehandle,infotable[FXLump+n].filepos,SEEK_SET);
-   Cache[index].CSample=dLoadSampleFile(cachehandle,infotable[FXLump+n].size);
-   if (Cache[index].CSample==NULL) MS_Error("GetCache: Error Loading WAV File: %i, %s",n,dErrorMsg[dError]);
-   CacheIndex[chan]=index;
-   Cache[index].using++;
-   Cache[index].usage=1;
-   }
- return Cache[index].CSample;
- }
+	chan-=M->Header.NumTracks;
+	index=0;
+	while (index<CacheSize && Cache[index].sfx!=n)
+		index++; // look for duplicate
 
+	if (index==CacheSize)
+	{
+		min=0x7FFFFFFF;
+		minindex=0x7FFFFFFF;
+		for(index=0;index<CacheSize;index++)
+		{
+			if (Cache[index].using==0 && Cache[index].usage<min)
+			{
+				min=Cache[index].usage;
+				minindex=index;
+			}
+		}
+		if (minindex==0x7FFFFFFF)
+			MS_Error("GetCache: No minimum Using");
+		index=minindex;
+	}
+
+	if (Cache[index].sfx==n)
+	{
+		Cache[index].using++;
+		CacheIndex[chan]=index;
+		if (Cache[index].usage<32)
+			Cache[index].usage++; // have to limit (otherwise full of weapon sounds)
+	}
+	else
+	{
+		if (Cache[index].CSample)
+			dFreeSample(Cache[index].CSample);
+		Cache[index].sfx=n;
+		lseek(cachehandle,infotable[FXLump+n].filepos,SEEK_SET);
+		Cache[index].CSample=dLoadSampleFile(cachehandle,infotable[FXLump+n].size);
+		if (Cache[index].CSample==NULL)
+			MS_Error("GetCache: Error Loading WAV File: %i, %s",n,dErrorMsg[dError]);
+		CacheIndex[chan]=index;
+		Cache[index].using++;
+		Cache[index].usage=1;
+	}
+
+	return Cache[index].CSample;
+}
 
 void FreeCache(int chan)
 {
- chan-=M->Header.NumTracks;
- if (CacheIndex[chan]>-1) Cache[CacheIndex[chan]].using--;
- }
-
+	chan-=M->Header.NumTracks;
+	if (CacheIndex[chan]>-1)
+		Cache[CacheIndex[chan]].using--;
+}
 
 void PlaySong(char *sname,int pattern)
 {
- MHdr *P;
- int   format;
+	MHdr *P;
+	int   format;
 
- if (MusicError) return;          /* stop other music first */
- StopMusic();
+	if (MusicError)
+		return;          /* stop other music first */
+	StopMusic();
 
- if (sname[strlen(sname)-3]=='m' || sname[strlen(sname)-3]=='M')
-  format=FORM_MOD;
- else
-  format=FORM_S3M;
- if (!(M = dImportModule(sname,format)))
-  MS_Error("PlaySong: Error Loading S3M File: %s, %s",sname,dErrorMsg[dError]);
- dSetupVoices(M->Header.NumTracks+NUMTRACKS,M->Header.MasterVolume);
- dPlayMusic(M);
- if (netmode)
-  NetGetData();
- if (pattern)
-  {
-   P=dGetMusicStruc();
-   P->OrderPos=pattern;
-   P->PattRow=0;
-   P->BreakFlag=PB_JUMP;
-   }
- SetVolumes(SC.musicvol,SC.sfxvol);
- if (netmode)
-  NetGetData();
- EffectChan=M->Header.NumTracks;
-// StaticChan=EffectChan+effecttracks;
- MusicPlaying=true;
- }
+	if (sname[strlen(sname)-3]=='m' || sname[strlen(sname)-3]=='M')
+		format=FORM_MOD;
+	else
+		format=FORM_S3M;
 
+	if (!(M = dImportModule(sname,format)))
+		MS_Error("PlaySong: Error Loading S3M File: %s, %s",sname,dErrorMsg[dError]);
+
+	dSetupVoices(M->Header.NumTracks+NUMTRACKS,M->Header.MasterVolume);
+	dPlayMusic(M);
+
+	if (netmode)
+		NetGetData();
+
+	if (pattern)
+	{
+		P=dGetMusicStruc();
+		P->OrderPos=pattern;
+		P->PattRow=0;
+		P->BreakFlag=PB_JUMP;
+	}
+
+	SetVolumes(SC.musicvol,SC.sfxvol);
+
+	if (netmode)
+		NetGetData();
+
+	EffectChan=M->Header.NumTracks;
+	// StaticChan=EffectChan+effecttracks;
+	MusicPlaying=true;
+}
 
 void SoundEffect(int n,int variation,fixed_t x,fixed_t y)
 {
- int x1, y1, z, d1, Chan, vol;
- fixed_t d, viewsin, viewcos;
- Sample  *s;
+	int x1, y1, z, d1, Chan, vol;
+	fixed_t d, viewsin, viewcos;
+	Sample  *s;
 
- if (MusicError || SC.sfxvol==0) return;
- x1=(x-player.x)>>FRACTILESHIFT; /* don't play if too far */
- y1=(y-player.y)>>FRACTILESHIFT;
- z=x1*x1 + y1*y1;
- if (z>=MAXSOUNDDIST) return;
- SampleX[CurrentChan]=x>>FRACTILESHIFT;
- SampleY[CurrentChan]=y>>FRACTILESHIFT;
- viewcos=costable[player.angle];
- viewsin=sintable[player.angle]; /* compute left,right pan value */
- d=-FIXEDMUL(y1<<FRACTILESHIFT,viewcos)-FIXEDMUL(x1<<FRACTILESHIFT,viewsin);
- d=FIXEDDIV(d,MSD)*0x40;
- if (MusicSwapChannels) d1=(d>>FRACBITS) + 0x40;
-  else d1=-(d>>FRACBITS) + 0x40;
- if (d1<0) d1=0;
-  else if (d1>0x80) d1=0x80;
- Chan=CurrentChan+EffectChan;
- dStopVoice(Chan);              // ok to stop old one now, we done
- FreeCache(Chan);
- s=GetCache(n,Chan);
- dPlayVoice(Chan,s);            /* play it */
- vol=DVolume[z];
- dSetVoiceVolume(Chan,vol);     /* set new volume */
- SampleVol[CurrentChan]=vol;
- dSetVoiceBalance(Chan,d1);     /* set new pan */
- SampleBal[CurrentChan]=d1;
- if (midgetmode)
-  dSetVoiceFreq(Chan,rint((float)s->Rate * 2 * ((float)((MS_RndT()&variation)+100-(variation>>1))/(float)100)));
- else
-  dSetVoiceFreq(Chan,rint((float)s->Rate * ((float)((MS_RndT()&variation)+100-(variation>>1))/(float)100)));
- ++CurrentChan;
- if (CurrentChan==effecttracks) CurrentChan=0;      /* go to next channel */
- }
+	if (MusicError || SC.sfxvol==0)
+		return;
 
+	x1=(x-player.x)>>FRACTILESHIFT; /* don't play if too far */
+	y1=(y-player.y)>>FRACTILESHIFT;
+	z=x1*x1 + y1*y1;
+
+	if (z>=MAXSOUNDDIST)
+		return;
+
+	SampleX[CurrentChan]=x>>FRACTILESHIFT;
+	SampleY[CurrentChan]=y>>FRACTILESHIFT;
+	viewcos=costable[player.angle];
+	viewsin=sintable[player.angle]; /* compute left,right pan value */
+	d=-FIXEDMUL(y1<<FRACTILESHIFT,viewcos)-FIXEDMUL(x1<<FRACTILESHIFT,viewsin);
+	d=FIXEDDIV(d,MSD)*0x40;
+
+	if (MusicSwapChannels)
+		d1=(d>>FRACBITS) + 0x40;
+	else
+		d1=-(d>>FRACBITS) + 0x40;
+
+	if (d1<0)
+		d1=0;
+	else if (d1>0x80)
+		d1=0x80;
+
+	Chan=CurrentChan+EffectChan;
+	dStopVoice(Chan);              // ok to stop old one now, we done
+	FreeCache(Chan);
+	s=GetCache(n,Chan);
+	dPlayVoice(Chan,s);            /* play it */
+	vol=DVolume[z];
+	dSetVoiceVolume(Chan,vol);     /* set new volume */
+	SampleVol[CurrentChan]=vol;
+	dSetVoiceBalance(Chan,d1);     /* set new pan */
+	SampleBal[CurrentChan]=d1;
+
+	if (midgetmode)
+		dSetVoiceFreq(Chan,rint((float)s->Rate * 2 * ((float)((MS_RndT()&variation)+100-(variation>>1))/(float)100)));
+	else
+		dSetVoiceFreq(Chan,rint((float)s->Rate * ((float)((MS_RndT()&variation)+100-(variation>>1))/(float)100)));
+
+	++CurrentChan;
+
+	if (CurrentChan==effecttracks)
+		CurrentChan=0;      /* go to next channel */
+}
 
 void StaticSoundEffect(int n,fixed_t x,fixed_t y)
 {
-/* int x1, y1, z1, d1, i, x2, y2, z2, Chan;
- fixed_t d, viewsin, viewcos;
+/*
+	int x1, y1, z1, d1, i, x2, y2, z2, Chan;
+	fixed_t d, viewsin, viewcos;
 
- if (MusicError) return;
- if (SC.sfxvol==0) return;
- x1=(x-player.x)>>FRACTILESHIFT; // don't play if too far
- y1=(y-player.y)>>FRACTILESHIFT;
- z1=x1*x1 + y1*y1;
- if (z1>=MAXSOUNDDIST) return;
- Chan=StaticChan;
- for(i=0;i<statictracks;i++,Chan++)
-  {
-   x2=(StaticX[i]-player.x)>>FRACTILESHIFT;
-   y2=(StaticY[i]-player.y)>>FRACTILESHIFT;
-   z2=x2*x2+y2*y2;
-   if (z1<z2)
-    {
-     StaticX[i]=x>>FRACTILESHIFT;
-     StaticY[i]=y>>FRACTILESHIFT;
-     StaticS[i]=n;
-     viewcos=costable[player.angle];
-     viewsin=sintable[player.angle]; // compute left,right pan value
-     d=-FIXEDMUL(y1<<FRACTILESHIFT,viewcos)-FIXEDMUL(x1<<FRACTILESHIFT,viewsin);
-     d=FIXEDDIV(d,MSD)*0x40;
-     if (MusicSwapChannels) d1=(d>>FRACBITS) + 0x40;
-      else d1=-(d>>FRACBITS) + 0x40;
-     if (d1<0) d1=0;
-      else if (d1>0x80) d1=0x80;
-     dStopVoice(Chan);               // ok to stop old one now, we done
-     FreeCache(Chan);
-     dPlayVoice(Chan,GetCache(n,Chan)); // play it
-     dSetVoiceVolume(Chan,DVolume[z1]); // set new volume
-     dSetVoiceBalance(Chan,d1);         // set new pan
-     break;
-     }
-   } */
- }
+	if (MusicError)
+		return;
 
+	if (SC.sfxvol==0)
+		return;
+
+	x1=(x-player.x)>>FRACTILESHIFT; // don't play if too far
+	y1=(y-player.y)>>FRACTILESHIFT;
+	z1=x1*x1 + y1*y1;
+
+	if (z1>=MAXSOUNDDIST) return;
+
+	Chan=StaticChan;
+
+	for(i=0;i<statictracks;i++,Chan++)
+	{
+		x2=(StaticX[i]-player.x)>>FRACTILESHIFT;
+		y2=(StaticY[i]-player.y)>>FRACTILESHIFT;
+		z2=x2*x2+y2*y2;
+		if (z1<z2)
+		{
+			StaticX[i]=x>>FRACTILESHIFT;
+			StaticY[i]=y>>FRACTILESHIFT;
+			StaticS[i]=n;
+			viewcos=costable[player.angle];
+			viewsin=sintable[player.angle]; // compute left,right pan value
+			d=-FIXEDMUL(y1<<FRACTILESHIFT,viewcos)-FIXEDMUL(x1<<FRACTILESHIFT,viewsin);
+			d=FIXEDDIV(d,MSD)*0x40;
+
+			if (MusicSwapChannels)
+				d1=(d>>FRACBITS) + 0x40;
+			else
+				d1=-(d>>FRACBITS) + 0x40;
+
+			if (d1<0)
+				d1=0;
+			else if
+				(d1>0x80) d1=0x80;
+
+			dStopVoice(Chan);               // ok to stop old one now, we done
+			FreeCache(Chan);
+			dPlayVoice(Chan,GetCache(n,Chan)); // play it
+			dSetVoiceVolume(Chan,DVolume[z1]); // set new volume
+			dSetVoiceBalance(Chan,d1);         // set new pan
+
+			break;
+		}
+	}
+*/
+}
 
 void UpdateSound(void)
 {
- int     x1, y1, z, i, px, py, d1, Chan, vol;
- fixed_t d, viewsin, viewcos;
+	int     x1, y1, z, i, px, py, d1, Chan, vol;
+	fixed_t d, viewsin, viewcos;
 
- if (MusicError) return;
+	if (MusicError)
+		return;
 
- if (MusicPlaying)
-  {
-   if (dGetMusicStatus()==PS_STOPPED)
-    dPlayMusic(M);
-   }
- px=player.x>>FRACTILESHIFT;           /* precomputations */
- py=player.y>>FRACTILESHIFT;
- viewcos=costable[player.angle];
- viewsin=sintable[player.angle];
- Chan=EffectChan;
- for(i=0;i<effecttracks;i++,Chan++)
-  {
-   x1=SampleX[i]-px;
-   y1=SampleY[i]-py;
-   z=x1*x1 + y1*y1;
-   if (z>=MAXSOUNDDIST || z<0)         /* check for too far */
-    {
-     if (SampleVol[i]!=0)
-      {
-       dSetVoiceVolume(Chan,0);
-       SampleVol[i]=0;
-       }
-     continue;
-     }
-   else
-    {
-     vol=DVolume[z];
-     if (SampleVol[i]!=vol)
-      {
-       dSetVoiceVolume(Chan,vol); /* reset volume */
-       SampleVol[i]=vol;
-       }
-     }
-   d=-FIXEDMUL(y1<<FRACTILESHIFT,viewcos)-FIXEDMUL(x1<<FRACTILESHIFT,viewsin);
-   d=FIXEDDIV(d,MSD)*0x40;
-   if (MusicSwapChannels) d1=(d>>FRACBITS) + 0x40;
-    else d1=-(d>>FRACBITS) + 0x40;
-   if (d1<0) d1=0;
-    else if (d1>0x80) d1=0x80;
-   if (SampleBal[i]!=d1)
-    {
-     dSetVoiceBalance(Chan,d1);  /* reset pan value */
-     SampleBal[i]=d1;
-     }
-   }
-/* Chan=StaticChan;
- for(i=0;i<statictracks;i++,Chan++)
-  {
-   if (dGetVoiceStatus(Chan)==PS_STOPPED)
-    {
-     StaticX[i]=100;
-     StaticY[i]=100;
-     dStopVoice(Chan);
-     continue;
-     }
-   x1=StaticX[i]-px;
-   y1=StaticY[i]-py;
-   z=x1*x1 + y1*y1;
-   if (z>=MAXSOUNDDIST || z<0)         // check for too far
-    {
-     dSetVoiceVolume(Chan,0);
-     continue;
-     }
-   else dSetVoiceVolume(Chan,DVolume[z]);  // reset volume
-   d=-FIXEDMUL(y1<<FRACTILESHIFT,viewcos)-FIXEDMUL(x1<<FRACTILESHIFT,viewsin);
-   d=FIXEDDIV(d,MSD)*0x40;
-   if (MusicSwapChannels) d1=(d>>FRACBITS) + 0x40;
-    else d1=-(d>>FRACBITS) + 0x40;
-   if (d1<0) d1=0;
-    else if (d1>0x80) d1=0x80;
-   dSetVoiceBalance(Chan,d1);  // reset pan value
-   } */
- }
+	if (MusicPlaying)
+	{
+		if (dGetMusicStatus()==PS_STOPPED)
+		dPlayMusic(M);
+	}
 
+	px=player.x>>FRACTILESHIFT;           /* precomputations */
+	py=player.y>>FRACTILESHIFT;
+	viewcos=costable[player.angle];
+	viewsin=sintable[player.angle];
+	Chan=EffectChan;
+
+	for(i=0;i<effecttracks;i++,Chan++)
+	{
+		x1=SampleX[i]-px;
+		y1=SampleY[i]-py;
+		z=x1*x1 + y1*y1;
+
+		if (z>=MAXSOUNDDIST || z<0)         /* check for too far */
+		{
+			if (SampleVol[i]!=0)
+			{
+				dSetVoiceVolume(Chan,0);
+				SampleVol[i]=0;
+			}
+			continue;
+		}
+		else
+		{
+			vol=DVolume[z];
+			if (SampleVol[i]!=vol)
+			{
+				dSetVoiceVolume(Chan,vol); /* reset volume */
+				SampleVol[i]=vol;
+			}
+		}
+
+		d=-FIXEDMUL(y1<<FRACTILESHIFT,viewcos)-FIXEDMUL(x1<<FRACTILESHIFT,viewsin);
+		d=FIXEDDIV(d,MSD)*0x40;
+
+		if (MusicSwapChannels)
+			d1=(d>>FRACBITS) + 0x40;
+		else
+			d1=-(d>>FRACBITS) + 0x40;
+
+		if (d1<0)
+			d1=0;
+		else if
+			(d1>0x80) d1=0x80;
+
+		if (SampleBal[i]!=d1)
+		{
+			dSetVoiceBalance(Chan,d1);  /* reset pan value */
+			SampleBal[i]=d1;
+		}
+	}
+/*
+	Chan=StaticChan;
+
+	for(i=0;i<statictracks;i++,Chan++)
+	{
+		if (dGetVoiceStatus(Chan)==PS_STOPPED)
+		{
+			StaticX[i]=100;
+			StaticY[i]=100;
+			dStopVoice(Chan);
+			continue;
+		}
+
+		x1=StaticX[i]-px;
+		y1=StaticY[i]-py;
+		z=x1*x1 + y1*y1;
+
+		if (z>=MAXSOUNDDIST || z<0)         // check for too far
+		{
+			dSetVoiceVolume(Chan,0);
+			continue;
+		}
+		else
+		{
+			dSetVoiceVolume(Chan,DVolume[z]);  // reset volume
+		}
+
+		d=-FIXEDMUL(y1<<FRACTILESHIFT,viewcos)-FIXEDMUL(x1<<FRACTILESHIFT,viewsin);
+		d=FIXEDDIV(d,MSD)*0x40;
+
+		if (MusicSwapChannels)
+			d1=(d>>FRACBITS) + 0x40;
+		else
+			d1=-(d>>FRACBITS) + 0x40;
+
+		if (d1<0)
+			d1=0;
+		else if (d1>0x80)
+			d1=0x80;
+
+		dSetVoiceBalance(Chan,d1);  // reset pan value
+	}
+*/
+}
 
 void SetVolumes(int music,int fx)
 {
- if (MusicError)
-  return;
- if (music>255) music=255;
- dSetMusicVolume(music);
- MusicVol=music;
- if (fx>255) fx=255;
- dSetSoundVolume(fx);
- SC.musicvol=music;
- SC.sfxvol=fx;
- }
+	if (MusicError)
+		return;
+	if (music>255) music=255;
+		dSetMusicVolume(music);
+	MusicVol=music;
+	if (fx>255) fx=255;
+		dSetSoundVolume(fx);
+	SC.musicvol=music;
+	SC.sfxvol=fx;
+}

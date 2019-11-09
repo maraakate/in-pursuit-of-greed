@@ -26,9 +26,17 @@
 #include "d_ints.h"
 #include "audio.h"
 
-
 /**** VARIABLES ****/
 
+#undef INIT_VIEW_HEIGHT
+#undef INIT_VIEW_WIDTH
+#ifdef _WIN32
+#define INIT_VIEW_HEIGHT 400
+#define INIT_VIEW_WIDTH 640
+#else
+#define INIT_VIEW_HEIGHT 200
+#define INIT_VIEW_WIDTH 320
+#endif // _WIN32
 int     windowHeight = INIT_VIEW_HEIGHT;
 int     windowWidth = INIT_VIEW_WIDTH;
 int     windowLeft = 0;
@@ -42,13 +50,43 @@ fixed_t ISCALE;
 int     backtangents[TANANGLES*2];
 int     autoangle2[MAXAUTO][MAXAUTO];
 int     scrollmin, scrollmax, bloodcount, metalcount;
+void	(*actionhook)(void);
 
 extern SoundCard SC;
 
 /**** FUNCTIONS ****/
 
 void r_publicstub2(void);
-void (*actionhook)(void);
+
+#ifdef _WIN32
+fixed_t FIXEDMUL(fixed_t num1,fixed_t num2)
+{
+	int return_value;
+
+	_asm mov eax, [num1]
+	_asm mov ebx, [num2]
+	_asm imul ebx     
+    _asm shrd eax, edx, FRACBITS
+	_asm mov [return_value], eax
+
+	return return_value;
+}
+
+fixed_t FIXEDDIV(fixed_t num1,fixed_t num2)
+{
+	int return_value;
+
+	_asm mov eax, [num1]
+	_asm mov ebx, [num2]
+	_asm cdq 
+	_asm shld edx, eax, FRACBITS 
+	_asm sal eax, FRACBITS      
+    _asm idiv ebx
+	_asm mov [return_value], eax
+
+	return return_value;
+}
+#endif // _WIN32
 
 void RF_PreloadGraphics(void)
 {
@@ -315,7 +353,7 @@ spawnarea_t *RF_GetSpawnArea(void)
  }
 
 
-void Event(int e,boolean send);
+void Event(int e,qboolean send);
 
 
 void RF_RemoveSprite(scaleobj_t *spr)

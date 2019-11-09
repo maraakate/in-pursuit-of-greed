@@ -32,14 +32,14 @@
 /**** VARIABLES ****/
 
 scaleobj_t *msprite, probe;
-boolean    spritehit, playerhit;
+qboolean    spritehit, playerhit;
 fixed_t    hitx, hity, targx, targy, targz;
 int        spriteloc; // where did it hit on a sprite
 
 
 /**** FUNCTIONS ****/
 
-boolean SP_TryDoor (fixed_t xcenter, fixed_t ycenter)
+qboolean SP_TryDoor (fixed_t xcenter, fixed_t ycenter)
 {
  int       xl, yl, xh, yh, x, y;
  doorobj_t *door_p, *last_p;
@@ -202,7 +202,7 @@ byte SP_Thrust()
  }
 
 
-boolean SP_TryMove2(int angle,fixed_t xcenter, fixed_t ycenter,int smapspot)
+qboolean SP_TryMove2(int angle,fixed_t xcenter, fixed_t ycenter,int smapspot)
 {
  int     xl, yl, xh, yh, x, y, mapspot;
  fixed_t sz, sz2, floorz, ceilingz;
@@ -520,13 +520,13 @@ void HitSprite(scaleobj_t *sp)
  }
 
 
-boolean Int0(void)
+qboolean Int0(void)
 /* control of bullets, explosions, and other objects (not monsters!!) */
 {
  scaleobj_t *hsprite, *sp;
  int        counter, mapspot, result, angle, angleinc, i, oldfall;
  int        oldangle, oldmovespeed;
- boolean    killed, blood;
+ qboolean    killed, blood;
 
  counter=0;
  killed=false;
@@ -1013,7 +1013,7 @@ int GetFireAngle(fixed_t sz,int x1,int y1,fixed_t px,fixed_t py,fixed_t pz)
 {
  scaleobj_t *hsprite;
  int        x, y, z, d, spriteloc, mapspot;
- boolean    found;
+ qboolean    found;
 
  sz+=msprite->z;
  if (x1!=px>>FRACTILESHIFT || y1!=py>>FRACTILESHIFT)
@@ -1239,11 +1239,11 @@ void Int5(void)  // priests / viscount lords
 
 /***************************************************************************/
 
-boolean Int6() // intelligence for mines
+qboolean Int6() // intelligence for mines
 {
  scaleobj_t *sp;
  int        i, j, angle,angleinc, x, y, sx, sy;
- boolean    activate;
+ qboolean    activate;
 
  if (timecount>msprite->actiontime) // now active
   {
@@ -2120,7 +2120,7 @@ endscan:
 void MoveSprites(void)
 {
  int     mapspot, i, j, c, px, py, sx, sy;
- boolean killed;
+ qboolean killed = false;
  fixed_t floor;
 
  if (!netmode)

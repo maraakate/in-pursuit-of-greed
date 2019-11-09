@@ -50,7 +50,7 @@ font_t		*font1, *font2, *font3;
 pic_t		*weaponpic[7], *statusbar[4];
 byte		*backdrop;
 byte		*backdroplookup[256];
-boolean		changingweapons, weaponlowering, quitgame, togglemapmode,
+qboolean		changingweapons, weaponlowering, quitgame, togglemapmode,
 			toggleheatmode, heatmode, godmode, togglemotionmode, motionmode,
 			hurtborder, recording, playback, activatemenu, specialcode,
 			debugmode, gameloaded, nospawn, doorsound, deadrestart, ticker,
@@ -73,8 +73,8 @@ char		secretbuf[30];
 char		netmsg[30];
 byte		rearbuf[64*64];
 bonus_t		BonusItem;
-boolean		SaveTheScreen, redo, newsong;
-boolean		activatesave, activateload;
+qboolean		SaveTheScreen, redo, newsong;
+qboolean		activatesave, activateload;
 
 extern entry_t   entries[1024], *entry_p;
 extern int       frameon, rtimecount;
@@ -166,7 +166,7 @@ int GetTargetAngle(int n, fixed_t pz)
 {
  scaleobj_t *hsprite;
  int        counter, mapspot, result, x, y, z, d, accuracy;
- boolean    found;
+ qboolean    found;
  fixed_t    sz;
 
  if (!autotarget)
@@ -329,7 +329,7 @@ int GetTargetAngle(int n, fixed_t pz)
      if (z>=MAXAUTO) return (-player.scrollmin)&ANGLES;
      x=(hsprite->x-player.x)>>(FRACBITS+2);
      y=(hsprite->y-player.y)>>(FRACBITS+2);
-     d=sqrt(x*x + y*y);
+     d=(int)sqrt(x*x + y*y);
      if (d>=MAXAUTO || autoangle2[d][z]==-1) return (-player.scrollmin)&ANGLES;
      return autoangle2[d][z];
      }
@@ -339,7 +339,7 @@ int GetTargetAngle(int n, fixed_t pz)
      if (z>=MAXAUTO) return (-player.scrollmin)&ANGLES;
      x=(hsprite->x-player.x)>>(FRACBITS+2);
      y=(hsprite->y-player.y)>>(FRACBITS+2);
-     d=sqrt(x*x + y*y);
+     d=(int)sqrt(x*x + y*y);
      if (d>=MAXAUTO || autoangle2[d][z]==-1) return (-player.scrollmin)&ANGLES;
      return -autoangle2[d][z];
      }
@@ -495,7 +495,7 @@ void fireweapon(void)
  }
 
 
-boolean FindWarpDestination(int *x, int *y,byte warpValue)
+qboolean FindWarpDestination(int *x, int *y,byte warpValue)
 {
  int search, nosearch;
 
@@ -520,13 +520,13 @@ boolean FindWarpDestination(int *x, int *y,byte warpValue)
  }
 
 
-void CheckItems(int centerx,int centery,boolean useit,int chartype)
+void CheckItems(int centerx,int centery,qboolean useit,int chartype)
 {
  scaleobj_t *sprite;
  int        mapspot, value, value2, index, ammo, cmapspot;
  int        x, y, i, j;
  elevobj_t  *elev_p;
- boolean    sound;
+ qboolean    sound;
 
  mapspot=centery*MAPCOLS+centerx;
  value=mapsprites[mapspot];
@@ -1133,7 +1133,7 @@ void CheckDoors(fixed_t centerx, fixed_t centery)
  }
 
 
-boolean CheckForSwitch(int x,int y,int angle,boolean doubleswitch)
+qboolean CheckForSwitch(int x,int y,int angle,qboolean doubleswitch)
 {
  int mapspot;
 
@@ -1195,7 +1195,7 @@ boolean CheckForSwitch(int x,int y,int angle,boolean doubleswitch)
  }
 
 
-void SwitchWall(int x,int y,int angle,boolean doubleswitch)
+void SwitchWall(int x,int y,int angle,qboolean doubleswitch)
 {
  int mapspot;
 
@@ -1261,7 +1261,7 @@ void CheckHere(int useit,fixed_t centerx,fixed_t centery,int angle)
 {
  int        mapspot, x, y, x1, y1;
  elevobj_t  *elev_p;
- boolean    switchit;
+ qboolean    switchit;
 
  TryDoor(centerx,centery);
  x=centerx>>FRACTILESHIFT;
@@ -1356,7 +1356,7 @@ void ControlStub1(void)
 {
  }
 
-boolean TryDoor(fixed_t xcenter, fixed_t ycenter)
+qboolean TryDoor(fixed_t xcenter, fixed_t ycenter)
 {
  int       xl, yl, xh, yh, x, y;
  doorobj_t *door_p, *last_p;
@@ -1451,7 +1451,7 @@ boolean TryDoor(fixed_t xcenter, fixed_t ycenter)
  }
 
 
-boolean TryMove(int angle,fixed_t xcenter, fixed_t ycenter)
+qboolean TryMove(int angle,fixed_t xcenter, fixed_t ycenter)
 {
  int       xl, yl, xh, yh, x, y, mapspot;
  fixed_t   pz;
@@ -1505,7 +1505,7 @@ boolean TryMove(int angle,fixed_t xcenter, fixed_t ycenter)
  }
 
 
-boolean ClipMove(int angle,fixed_t xmove, fixed_t ymove)
+qboolean ClipMove(int angle,fixed_t xmove, fixed_t ymove)
 {
 	fixed_t dx, dy;
 	int     angle2;
@@ -1553,7 +1553,7 @@ boolean ClipMove(int angle,fixed_t xmove, fixed_t ymove)
 	return false;
 }
 
-boolean Thrust(int angle,fixed_t speed)
+qboolean Thrust(int angle,fixed_t speed)
 {
 	fixed_t xmove, ymove;
 	int     result;
@@ -1570,12 +1570,18 @@ boolean Thrust(int angle,fixed_t speed)
 void MouseMovement (void)
 {
 	extern int mdx, mdy;
+	int	mousex;
 
+#if 1
 	if (mdx > 0)
 	{
-		player.angle-=mdx;
+		mousex = mdx*(SC.mousesensitivity+5)/10;
+		player.angle -= mousex;//*0x8;
+//		printf("MDX: %d\n", SC.mousesensitivity);
 		player.angle&=ANGLES;
 	}
+#endif
+	mdx = 0;
 }
 
 void ControlMovement (void)
@@ -1585,6 +1591,7 @@ void ControlMovement (void)
 	fixed_t		floorz, fz, xl, yl, xh, yh, maxz;
 	int			maxx, maxy, mapspot;
 	int			strafmul;
+	extern int	mdx;
 
 	if (Warping)
 	{
@@ -1657,7 +1664,9 @@ void ControlMovement (void)
 	}
 
 	if ((keyboard[SC_F4] || (keyboard[SC_ALT] && keyboard[SC_Q])) && timecount>keyboardDelay)
+	{
 		QuickExit=true;
+	}
 
 	if (keyboard[SC_F5] && timecount>keyboardDelay && !netmode)
 		activatebrief=true;
@@ -1951,6 +1960,7 @@ void ControlMovement (void)
 			modifiedSpeed>>=1;
 	}
 
+#if 1
 	/* check strafe */
 	if ((in_button[bt_straf] || in_button[bt_slideleft] || in_button[bt_slideright]) && !netmsgstatus)
 	{
@@ -2125,6 +2135,7 @@ void ControlMovement (void)
 			strafrate=0;
 		}
 	}
+#endif
 
 	/* forward/backwards move */
 	if (in_button[bt_north])
@@ -2133,6 +2144,8 @@ void ControlMovement (void)
 		moveforward=-1;
 	else
 		moveforward=0;
+
+	mdx = 0;
 
 	/* compute move vectors */
 	if (moveforward==1)
@@ -2639,7 +2652,7 @@ void CheckSpawnAreas(void)
  scaleobj_t  *sprite_p;
 
  if (specialeffect==SE_WARPJAMMER) return;
- if (netwarpjammer && netwarpjamtime>timecount) return;
+ if (netwarpjammer && netwarpjamtime>(int)timecount) return;
 
  sa=spawnareas;
  for(i=0;i<numspawnareas;i++,sa++)
@@ -2934,8 +2947,15 @@ void CheckBonusItem(void)
 void TimeUpdate(void)
 {
 // elevobj_t *elev_p;
- longint   time;
+	longint	time;
 // int       i;
+
+#ifdef _WIN32
+	MSG		msg;
+
+	if ( PeekMessage(&msg,NULL,0,0,PM_REMOVE) ) 
+		DispatchMessage(&msg);
+#endif
 
  chargeweapons();
  UpdateMouse();
@@ -3100,7 +3120,7 @@ void GrabTheScreen(void)
    f=fopen(name,"wb");
    if (f==NULL)
     MS_Error("Error opening the screen grab file!");
-   fwrite((char *)0xa0000,64000,1,f);
+   fwrite((char *)0xa0000,screenwidth*screenheight,1,f);
    VI_GetPalette(palette);
    fwrite(palette,768,1,f);
    fclose(f);
@@ -3111,19 +3131,21 @@ void GrabTheScreen(void)
 
 void startover(int restartvalue)
 {
- byte *vrscr;
- int  i;
+	int  i;
+#ifdef __WATCOMC__
+	byte *vrscr;
 
- if (SC.vrhelmet==1)
-  {
-   SVRDosSetRegistration(FALSE);
-   SVRDosSetMode(SVR_320_200);
-   vrscr=screen;
-   screen=(byte*)0xA0000;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   memcpy(screen,vrscr,64000);
-   }
+	if (SC.vrhelmet==1)
+	{
+		SVRDosSetRegistration(FALSE);
+		SVRDosSetMode(SVR_320_200);
+		vrscr=screen;
+		screen=(byte*)0xA0000;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
+		memcpy(screen,vrscr,screenwidth*screenheight);
+	}
+#endif // __WATCOMC
 
  if (netmode) NetGetData();
  resetdisplay();
@@ -3190,67 +3212,79 @@ void startover(int restartvalue)
  deadrestart=false;
  player.primaries[0]=0;
  player.primaries[1]=0;
- for(i=0;i<7;i++)
-  player.secondaries[i]=0;
+	for(i=0;i<7;i++)
+		player.secondaries[i]=0;
 
- if (SC.vrhelmet==1)
-  {
-   screen=vrscr;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   SVRDosSetMode(SVR_320_200_X);
-   VI_SetColor(255,63,63,63);
-   SVRDosSetBlackCode(0);
-   SVRDosSetWhiteCode(255);
-   SVRDosSetRegistration(TRUE);
-   SVRDosSetImage(LEFT,0,0,320,200,screen);
-   SVRDosSetImage(RIGHT,0,0,320,200,screen);
-   }
- }
+#ifdef __WATCOMC__
+	if (SC.vrhelmet==1)
+	{
+		screen=vrscr;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
+		SVRDosSetMode(SVR_320_200_X);
+		VI_SetColor(255,63,63,63);
+		SVRDosSetBlackCode(0);
+		SVRDosSetWhiteCode(255);
+		SVRDosSetRegistration(TRUE);
+		SVRDosSetImage(LEFT,0,0,320,200,screen);
+		SVRDosSetImage(RIGHT,0,0,320,200,screen);
+	}
+#endif // __WATCOMC__
+}
 
 
 void EndLevel(void)
 {
- byte *vrscr;
- int  i;
+#ifdef __WATCOMC__
+	byte *vrscr;
+	int  i;
 
- if (SC.vrhelmet==1)
-  {
-   SVRDosSetRegistration(FALSE);
-   SVRDosSetMode(SVR_320_200);
-   vrscr=screen;
-   screen=(byte*)0xA0000;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   memcpy(screen,vrscr,64000);
-   }
- VI_FadeOut(0,256,0,0,0,64);
- memset(screen,0,64000);
- VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
- if (SC.vrhelmet==1)
-  {
-   VI_SetColor(255,63,63,63);
-   SVRDosSetBlackCode(0);
-   SVRDosSetWhiteCode(255);
-   }
- ++player.map;
- if (SC.vrhelmet==1)
-  {
-   screen=vrscr;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   SVRDosSetMode(SVR_320_200_X);
-   VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
-   VI_SetColor(255,63,63,63);
-   SVRDosSetBlackCode(0);
-   SVRDosSetWhiteCode(255);
-   SVRDosSetRegistration(TRUE);
-   SVRDosSetImage(LEFT,0,0,320,200,screen);
-   SVRDosSetImage(RIGHT,0,0,320,200,screen);
-   }
- startover(1);
- }
+	if (SC.vrhelmet==1)
+	{
+		SVRDosSetRegistration(FALSE);
+		SVRDosSetMode(SVR_320_200);
+		vrscr=screen;
+		screen=(byte*)0xA0000;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
+		memcpy(screen,vrscr,screenwidth*screenheight);
+	}
+#endif // __WATCOMC__
 
+	VI_FadeOut(0,256,0,0,0,64);
+	memset(screen,0,screenwidth*screenheight);
+	VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
+
+#ifdef __WATCOMC__
+	if (SC.vrhelmet==1)
+	{
+		VI_SetColor(255,63,63,63);
+		SVRDosSetBlackCode(0);
+		SVRDosSetWhiteCode(255);
+	}
+#endif // __WATCOMC__
+
+	++player.map;
+
+#ifdef __WATCOMC__
+	if (SC.vrhelmet==1)
+	{
+		screen=vrscr;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
+		SVRDosSetMode(SVR_320_200_X);
+		VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
+		VI_SetColor(255,63,63,63);
+		SVRDosSetBlackCode(0);
+		SVRDosSetWhiteCode(255);
+		SVRDosSetRegistration(TRUE);
+		SVRDosSetImage(LEFT,0,0,320,200,screen);
+		SVRDosSetImage(RIGHT,0,0,320,200,screen);
+	}
+#endif // __WATCOMC__
+
+	startover(1);
+}
 
 void WarpAnim(void)
 {
@@ -3306,6 +3340,7 @@ void DrawHolo(void)
 
 void RunMenu(int menu)
 {
+#ifdef __WATCOMC__
 	byte *vrscr;
 	int   i;
 
@@ -3316,11 +3351,12 @@ void RunMenu(int menu)
 		vrscr=screen;
 		screen=(byte*)0xA0000;
 
-		for (i=0;i<SCREENHEIGHT;i++)
-			ylookup[i]=screen+i*SCREENWIDTH;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
 
-		memcpy(screen,vrscr,64000);
+		memcpy(screen,vrscr,screenwidth*screenheight);
 	}
+#endif // __WATCOMC__
 
 	player.timecount=timecount;
 	ShowMenu(menu);
@@ -3335,12 +3371,13 @@ void RunMenu(int menu)
 	INT_TimerHook(PlayerCommand);
 	keyboardDelay=timecount+KBDELAY;
 
+#ifdef __WATCOMC__
 	if (SC.vrhelmet==1)
 	{
 		screen=vrscr;
 
-		for (i=0;i<SCREENHEIGHT;i++)
-			ylookup[i]=screen+i*SCREENWIDTH;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
 
 		SVRDosSetMode(SVR_320_200_X);
 		VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
@@ -3351,10 +3388,12 @@ void RunMenu(int menu)
 		SVRDosSetImage(LEFT,0,0,320,200,screen);
 		SVRDosSetImage(RIGHT,0,0,320,200,screen);
 	}
+#endif // __WATCOMC
 }
 
 void RunHelp(void)
 {
+#ifdef __WATCOMC__
 	byte *vrscr;
 	int   i;
 
@@ -3364,10 +3403,11 @@ void RunHelp(void)
 		SVRDosSetMode(SVR_320_200);
 		vrscr=screen;
 		screen=(byte*)0xA0000;
-		for (i=0;i<SCREENHEIGHT;i++)
-			ylookup[i]=screen+i*SCREENWIDTH;
-		memcpy(screen,vrscr,64000);
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
+		memcpy(screen,vrscr,screenwidth*screenheight);
 	}
+#endif // __WATCOMC
 
 	player.timecount=timecount;
 	INT_TimerHook(NULL);
@@ -3377,6 +3417,7 @@ void RunHelp(void)
 	timecount=player.timecount;
 	keyboardDelay=timecount+KBDELAY;
 
+#ifdef __WATCOMC__
 	if (SC.vrhelmet==1)
 	{
 		VI_SetColor(255,63,63,63);
@@ -3384,90 +3425,104 @@ void RunHelp(void)
 		SVRDosSetWhiteCode(255);
 		screen=vrscr;
 
-		for (i=0;i<SCREENHEIGHT;i++)
-			ylookup[i]=screen+i*SCREENWIDTH;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
 
 		SVRDosSetMode(SVR_320_200_X);
 		SVRDosSetRegistration(TRUE);
 		SVRDosSetImage(LEFT,0,0,320,200,screen);
 		SVRDosSetImage(RIGHT,0,0,320,200,screen);
 	}
+#endif // __WATCOMC
 }
-
 
 void RunQuickExit(void)
 {
- byte *vrscr;
- int   i;
+#ifdef __WATCOMC__
+	byte *vrscr;
+	int   i;
 
- if (SC.vrhelmet==1)
-  {
-   SVRDosSetRegistration(FALSE);
-   SVRDosSetMode(SVR_320_200);
-   vrscr=screen;
-   screen=(byte*)0xA0000;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   memcpy(screen,vrscr,64000);
-   }
- QuickExit=false;
- MouseShow();
- if (ShowQuit(PlayerCommand)) quitgame=true;
- MouseHide();
- keyboardDelay=timecount+KBDELAY;
- if (SC.vrhelmet==1)
-  {
-   screen=vrscr;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   SVRDosSetMode(SVR_320_200_X);
-   SVRDosSetRegistration(TRUE);
-   SVRDosSetImage(LEFT,0,0,320,200,screen);
-   SVRDosSetImage(RIGHT,0,0,320,200,screen);
-   }
- }
+	if (SC.vrhelmet==1)
+	{
+		SVRDosSetRegistration(FALSE);
+		SVRDosSetMode(SVR_320_200);
+		vrscr=screen;
+		screen=(byte*)0xA0000;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
+		memcpy(screen,vrscr,screenwidth*screenheight);
+	}
+#endif // __WATCOMC
 
+	QuickExit=false;
+	MouseShow();
+	if (ShowQuit(PlayerCommand))
+		quitgame=true;
+	MouseHide();
+	keyboardDelay=timecount+KBDELAY;
+
+#ifdef __WATCOMC__
+	if (SC.vrhelmet==1)
+	{
+		screen=vrscr;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
+		SVRDosSetMode(SVR_320_200_X);
+		SVRDosSetRegistration(TRUE);
+		SVRDosSetImage(LEFT,0,0,320,200,screen);
+		SVRDosSetImage(RIGHT,0,0,320,200,screen);
+	}
+#endif // __WATCOMC
+}
 
 void RunPause(void)
 {
- byte *vrscr;
- int   i;
+#ifdef __WATCOMC__
+	byte *vrscr;
+	int   i;
 
- if (SC.vrhelmet==1)
-  {
-   SVRDosSetRegistration(FALSE);
-   SVRDosSetMode(SVR_320_200);
-   vrscr=screen;
-   screen=(byte*)0xA0000;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   memcpy(screen,vrscr,64000);
-   }
- if (paused)
-  {
-   gamepause=true;
-   if (netmode) NetPause();
-   }
- player.timecount=timecount;
- ShowPause();
- timecount=player.timecount;
- if (paused && netmode) NetUnPause();
- paused=false;
- gamepause=false;
- INT_TimerHook(PlayerCommand);
- keyboardDelay=timecount+KBDELAY;
- if (SC.vrhelmet==1)
-  {
-   screen=vrscr;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   SVRDosSetMode(SVR_320_200_X);
-   SVRDosSetRegistration(TRUE);
-   SVRDosSetImage(LEFT,0,0,320,200,screen);
-   SVRDosSetImage(RIGHT,0,0,320,200,screen);
-   }
- }
+	if (SC.vrhelmet==1)
+	{
+		SVRDosSetRegistration(FALSE);
+		SVRDosSetMode(SVR_320_200);
+		vrscr=screen;
+		screen=(byte*)0xA0000;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
+		memcpy(screen,vrscr,screenwidth*screenheight);
+	}
+#endif // __WATCOMC
 
+	if (paused)
+	{
+		gamepause=true;
+		if (netmode)
+			NetPause();
+	}
+
+	player.timecount=timecount;
+	ShowPause();
+	timecount=player.timecount;
+	if (paused && netmode)
+		NetUnPause();
+	paused=false;
+	gamepause=false;
+	INT_TimerHook(PlayerCommand);
+	keyboardDelay=timecount+KBDELAY;
+
+#ifdef __WATCOMC__
+	if (SC.vrhelmet==1)
+	{
+	screen=vrscr;
+	for (i=0;i<screenheight;i++)
+		ylookup[i]=screen+i*screenwidth;
+	SVRDosSetMode(SVR_320_200_X);
+	SVRDosSetRegistration(TRUE);
+	SVRDosSetImage(LEFT,0,0,320,200,screen);
+	SVRDosSetImage(RIGHT,0,0,320,200,screen);
+	}
+#endif // __WATCOMC
+}
 
 void PrepareNexus(void)
 {
@@ -3494,39 +3549,44 @@ void PrepareNexus(void)
 
 void RunBrief(void)
 {
- byte *vrscr;
- int   i;
+#ifdef __WATCOMC__
+	byte *vrscr;
+	int   i;
 
- if (SC.vrhelmet==1)
-  {
-   SVRDosSetRegistration(FALSE);
-   SVRDosSetMode(SVR_320_200);
-   vrscr=screen;
-   screen=(byte*)0xA0000;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   memcpy(screen,vrscr,64000);
-   }
- memcpy(viewbuffer,screen,64000);
- MissionBriefing(player.map, true);
- INT_TimerHook(PlayerCommand);
- memcpy(screen,viewbuffer,64000);
- activatebrief=false;
- if (SC.vrhelmet==1)
-  {
-   VI_SetColor(255,63,63,63);
-   SVRDosSetBlackCode(0);
-   SVRDosSetWhiteCode(255);
-   screen=vrscr;
-   for (i=0;i<SCREENHEIGHT;i++)
-    ylookup[i]=screen+i*SCREENWIDTH;
-   SVRDosSetMode(SVR_320_200_X);
-   SVRDosSetRegistration(TRUE);
-   SVRDosSetImage(LEFT,0,0,320,200,screen);
-   SVRDosSetImage(RIGHT,0,0,320,200,screen);
-   }
- }
+	if (SC.vrhelmet==1)
+	{
+		SVRDosSetRegistration(FALSE);
+		SVRDosSetMode(SVR_320_200);
+		vrscr=screen;
+		screen=(byte*)0xA0000;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
+		memcpy(screen,vrscr,screenwidth*screenheight);
+	}
+#endif // __WATCOMC
 
+	memcpy(viewbuffer,screen,screenwidth*screenheight);
+	MissionBriefing(player.map, true);
+	INT_TimerHook(PlayerCommand);
+	memcpy(screen,viewbuffer,screenwidth*screenheight);
+	activatebrief=false;
+
+#ifdef __WATCOMC__
+	if (SC.vrhelmet==1)
+	{
+		VI_SetColor(255,63,63,63);
+		SVRDosSetBlackCode(0);
+		SVRDosSetWhiteCode(255);
+		screen=vrscr;
+		for (i=0;i<screenheight;i++)
+			ylookup[i]=screen+i*screenwidth;
+		SVRDosSetMode(SVR_320_200_X);
+		SVRDosSetRegistration(TRUE);
+		SVRDosSetImage(LEFT,0,0,320,200,screen);
+		SVRDosSetImage(RIGHT,0,0,320,200,screen);
+	}
+#endif // __WATCOMC
+}
 
 void JamWarps(void)
 {
@@ -3736,90 +3796,91 @@ void UpdateView(fixed_t px,fixed_t py,fixed_t pz,int angle,int update)
 /* update sprite movement */
  if (update==1)
   TimeUpdate();
- }
-
+}
 
 //#define HELMETDEBUG
 
 void HelmetBlit(void)
 {
- fixed_t x, y, z, dx, dy;
- int     angle, rangle;
- char    str[80];
+#ifdef __WATCOMC__
+	fixed_t x, y, z, dx, dy;
+	int     angle, rangle;
+	char    str[80];
 #ifdef HELMETDEBUG
- static FILE *f;
+	static FILE *f;
 #endif
 
- if (adjustvrangle!=0)
-  {
-   SC.vrangle+=adjustvrangle;
+	if (adjustvrangle!=0)
+	{
+		SC.vrangle+=adjustvrangle;
 
-   if (SC.vrangle>5)
-    SC.vrangle=5;
-   else if (SC.vrangle<0)
-    SC.vrangle=0;
+		if (SC.vrangle>5)
+			SC.vrangle=5;
+		else if (SC.vrangle<0)
+			SC.vrangle=0;
 
-   adjustvrangle=0;
+		adjustvrangle=0;
 
-   sprintf(str,"VR Angle: %i",SC.vrangle);
-   writemsg(str);
-   }
- if (adjustvrdist!=0)
-  {
-   if (adjustvrdist==-1)
-    SC.vrdist=DEFAULTVRDIST;
-   else
-    SC.vrdist=FIXEDMUL(SC.vrdist,adjustvrdist);
+		sprintf(str,"VR Angle: %i",SC.vrangle);
+		writemsg(str);
+	}
 
-   if (SC.vrdist<20000)
-    SC.vrdist=20000;
-   else if (SC.vrdist>295000)
-    SC.vrdist=295000;
+	if (adjustvrdist!=0)
+	{
+		if (adjustvrdist==-1)
+			SC.vrdist=DEFAULTVRDIST;
+		else
+			SC.vrdist=FIXEDMUL(SC.vrdist,adjustvrdist);
 
-   adjustvrdist=0;
+		if (SC.vrdist<20000)
+			SC.vrdist=20000;
+		else if (SC.vrdist>295000)
+			SC.vrdist=295000;
 
-   sprintf(str,"VR Eye Distance: %1.1f",((float)SC.vrdist/(float)65536));
-   writemsg(str);
-   }
+		adjustvrdist=0;
 
- x=player.x;
- y=player.y;
- z=player.z+headmove[headbob];
- angle=player.angle;
+		sprintf(str,"VR Eye Distance: %1.1f",((float)SC.vrdist/(float)65536));
+		writemsg(str);
+	}
 
- /* left */
- dx=FIXEDMUL(SC.vrdist,sintable[angle]);
- dy=FIXEDMUL(SC.vrdist,costable[angle]);
- rangle=(SC.vrangle*SC.vrdist)/DEFAULTVRDIST;
+	x=player.x;
+	y=player.y;
+	z=player.z+headmove[headbob];
+	angle=player.angle;
+
+	/* left */
+	dx=FIXEDMUL(SC.vrdist,sintable[angle]);
+	dy=FIXEDMUL(SC.vrdist,costable[angle]);
+	rangle=(SC.vrangle*SC.vrdist)/DEFAULTVRDIST;
 
 #ifdef HELMETDEBUG
- if (f==NULL)
-  {
-   f=fopen("helmet.dbg","wb");
-   if (f==NULL)
-    MS_Error("Error creating helmet.dbg");
-   }
- fprintf(f,"angle:%i dx:%i dy:%i\n",angle,dx,dy);
-#endif
- UpdateView(x-dx,y-dy,z,angle-rangle,2);  /* NORTH is 90 degrees */
+	if (f==NULL)
+	{
+		f=fopen("helmet.dbg","wb");
+		if (f==NULL)
+			MS_Error("Error creating helmet.dbg");
+	}
+	fprintf(f,"angle:%i dx:%i dy:%i\n",angle,dx,dy);
+#endif // HELMETDEBUG
+	UpdateView(x-dx,y-dy,z,angle-rangle,2);  /* NORTH is 90 degrees */
 
- RF_BlitView();
- SVRDosSetImage(LEFT,0,0,320,200,screen);
+	RF_BlitView();
+	SVRDosSetImage(LEFT,0,0,320,200,screen);
 
- /* right */
- UpdateView(x+dx,y+dy,z,angle+rangle,0);
+	/* right */
+	UpdateView(x+dx,y+dy,z,angle+rangle,0);
 
- TimeUpdate();
- RF_BlitView();
- TimeUpdate();
- SVRDosSetImage(RIGHT,0,0,320,200,screen);
- TimeUpdate();
- }
-
+	TimeUpdate();
+	RF_BlitView();
+	TimeUpdate();
+	SVRDosSetImage(RIGHT,0,0,320,200,screen);
+	TimeUpdate();
+#endif // __WATCOMC__
+}
 
 void PlayLoop (void)
 {
-	boolean viewHack;
+	static qboolean viewHack;
 
 	if (netmode)
 		NetWaitStart();
@@ -3843,8 +3904,9 @@ void PlayLoop (void)
 		{
 			if (deadrestart)
 			{
-				memset(screen,0,64000);
+				memset(screen,0,screenwidth*screenheight);
 
+#ifdef __WATCOMC__
 				if (SC.vrhelmet==1)
 				{
 					SVRDosSetImage(LEFT,0,0,320,200,screen);
@@ -3855,7 +3917,11 @@ void PlayLoop (void)
 					SVRDosSetWhiteCode(255);
 				}
 				else
+#else
+				{
 					VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
+				}
+#endif // __WATCOMC__
 
 				startover(2);
 			}
@@ -4053,10 +4119,7 @@ void PlayLoop (void)
 		if (deadrestart)
 			startover(2);
 		if (resizeScreen)
-		{
-			printf("Resize screen\n");
 			ChangeViewSize(biggerScreen);
-		}
 		if (netmode)
 			NetGetData();
 		if (scrollview)
@@ -4134,13 +4197,25 @@ void PlayLoop (void)
 		scrollmin=player.scrollmin;
 		scrollmax=player.scrollmax;
 
+#ifdef __WIN32  
+   for ( i = 0 ; i < screenheight ; i++ )
+	   memset(ylookup[i],i,screenwidth);
+   VI_BlitView();
+#endif // _WIN32
+
+#ifdef __WATCOMC__
 		if (SC.vrhelmet)
+		{
 			HelmetBlit();
+		}
 		else
+#else
 		{
 			UpdateView(player.x,player.y,player.z,player.angle,1);
 			RF_BlitView();
+			VI_BlitView();
 		}
+#endif // __WATCOMC__
 
 		if (SaveTheScreen)
 			GrabTheScreen();
@@ -4282,6 +4357,7 @@ void SaveDemo(void)
 
 void maingame(void)
 {
+#ifdef __WATCOMC__
 	SVRDosOption_t svr_options;
 
 	lock_region((void near *)ControlStub1,(char *)ControlStub2 - (char near *)ControlStub1);
@@ -4319,13 +4395,18 @@ void maingame(void)
 		SVRDosSetRegistration(TRUE);
 	}
 	else
+#else
+	{
 		VI_SetPalette(CA_CacheLump(CA_GetNamedNum("palette")));
+	}
+#endif // __WATCOMC__
 
 	InitData();
 	INT_TimerHook(PlayerCommand);   // the players actions are sampled by an interrupt
 	newlights();
 	PlayLoop();
 
+#ifdef __WATCOMC__
 	if (SC.vrhelmet==1)
 	{
 		SVRDosSetRegistration(FALSE);
@@ -4333,6 +4414,7 @@ void maingame(void)
 		free(screen);
 		VI_Init(0);
 	}
+#endif // __WATCOMC__
 
 	VI_SetVGAMode();
 

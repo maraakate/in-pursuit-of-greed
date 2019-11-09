@@ -27,7 +27,12 @@
 
 /**** TYPES ****/
 
+#ifdef _WIN32
+#pragma pack(push,packing,1)
+#else
 #pragma noalign (font_t)
+#endif // _WIN32
+
 typedef struct
 {
  short height;
@@ -35,6 +40,9 @@ typedef struct
  short charofs[256];
  } font_t;
 
+#ifdef _WIN32
+#pragma pack(pop,packing)
+#endif // _WIN32
 
 /**** VARIABLES ****/
 

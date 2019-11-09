@@ -138,7 +138,7 @@ int     oldshield, oldangst, oldshots, oldgoalitem, oldangle, statcursor=269,
 	oldangstpic, inventorycursor=-1, oldinventory, totaleffecttime,
 	inventorylump, primarylump, secondarylump, fraglump;
 pic_t   *heart[10];
-boolean firegrenade;
+qboolean firegrenade;
 
 extern int fragcount[MAXPLAYERS];
 

@@ -110,48 +110,80 @@ void MS_Error(char *error,...)
 /* exit with an error message
    shuts everything down */
 {
- va_list argptr;
- byte    *vidmode;
+#ifdef _WIN32
+	LPVOID lpMsgBuf;
+#endif // _WIN32
+	va_list argptr;
+	byte    *vidmode;
 
- INT_Shutdown();
- vidmode=(byte*)(0x40*16 + 0x49);
- if (*vidmode!=3) VI_SetTextMode();
- va_start(argptr,error);
- vprintf(error,argptr);
- va_end(argptr);
- while (kbhit()) getch();
- exit(1);
- }
+	INT_Shutdown();
+	vidmode=(byte*)(0x40*16 + 0x49);
+	if (*vidmode!=3)
+		VI_SetTextMode();
+	va_start(argptr,error);
+	vprintf(error,argptr);
+	va_end(argptr);
+
+#ifdef _WIN32
+	FormatMessage( 
+		FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM,
+		NULL,
+		error,
+		MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), // Default language
+		(LPTSTR) &lpMsgBuf,
+		0,
+		NULL 
+	);
+
+	// Display the string.
+	MessageBox( NULL, (const char *)error, "GetLastError", MB_OK|MB_ICONINFORMATION );
+
+	// Free the buffer.
+	LocalFree( lpMsgBuf );
+
+	PostQuitMessage(0);
+#else
+	while (kbhit())
+		getch();
+	exit(1);
+#endif // _WIN32
+}
 
 
 void MS_ExitClean(void)
 /* exits without error message */
 {
- INT_Shutdown();
- VI_SetTextMode();
- exit(0);
- }
-
+	INT_Shutdown();
+	VI_SetTextMode();
+#ifdef _WIN32
+	PostQuitMessage(0);
+#else
+	exit(0);
+#endif
+}
 
 void MS_FreeDOSMem(int sel)
 {
- union REGS r;
+#ifdef __WATCOMC__
+	union REGS r;
 
- r.w.ax=DOSFREEMEM;
- r.w.dx=sel;
- int386(DPMIINT,&r,&r);
- }
-
+	r.w.ax=DOSFREEMEM;
+	r.w.dx=sel;
+	int386(DPMIINT,&r,&r);
+#endif // __WATCOMC__
+}
 
 void MS_GetDOSMem(int size,int *seg,int *sel)
 {
- union REGS r;
+#ifdef __WATCOMC__
+	union REGS r;
 
- r.w.ax=DOSGETMEM;
- r.w.bx=(size/16) + 1;  // number of paragraphs
- int386(DPMIINT,&r,&r);
- if (r.w.cflag)
-  MS_Error("GEN_GetDOSMem: Error Getting DOS Memory");
- *seg=r.w.ax;
- *sel=r.w.dx;
- }
+	r.w.ax=DOSGETMEM;
+	r.w.bx=(size/16) + 1;  // number of paragraphs
+	int386(DPMIINT,&r,&r);
+	if (r.w.cflag)
+		MS_Error("GEN_GetDOSMem: Error Getting DOS Memory");
+	*seg=r.w.ax;
+	*sel=r.w.dx;
+#endif // __WATCOMC__
+}

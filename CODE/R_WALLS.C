@@ -297,7 +297,7 @@ void DrawSteps(int x1, int x2)
  int      walltype1, walltype2, c, rotateright1, rotateright2;
  int      rotateleft1, rotateleft2, tm;
  int      rotateup1, rotateup2, rotatedown1, rotatedown2;
- boolean  floor, ceiling;
+ qboolean  floor, ceiling;
 
  floor=false;
  ceiling=false;
@@ -329,6 +329,9 @@ void DrawSteps(int x1, int x2)
     baseangle+=TANANGLES;
     tm=mapspot-1;
     break;
+   default:
+	   MS_Error("Wrong side!\n");
+	   break;
    }
  ceiling1=floorheight[tm];
  floor1=floorheight[mapspot];

@@ -491,6 +491,46 @@
 #define MAXCHARTYPES      6
 #define MAXVIEWSIZE       10
 
+#ifdef NOSOUND
+typedef struct SoundCard_s
+ {
+  byte    ID;
+  byte    Modes;
+  word    Port;
+  byte    IrqLine;
+  byte    DmaChannel;
+  word    SampleRate;
+  char    DriverName[16];
+  char    inversepan;
+  char    ckeys[14];
+  char    effecttracks;
+  int     musicvol;
+  int     sfxvol;
+  int     ambientlight;
+  int     camdelay;
+  int     screensize;
+  char    animation;
+  char    violence;
+  char    joystick;
+  char    mouse;
+  int     chartype;
+  int     socket;
+  int     numplayers;
+  char    dialnum[13];
+  int     com;
+  int     serplayers;
+  char    netname[13];
+  word    jcenx, jceny, xsense, ysense;
+  int     rightbutton, leftbutton;
+  int     joybut1, joybut2;
+  int     netmap, netdifficulty;
+  int     mousesensitivity;
+  int     turnspeed, turnaccel;
+  int     vrhelmet;
+  int     vrangle;
+  int     vrdist;
+  } SoundCard;
+#endif
 
 typedef struct
  {
@@ -540,7 +580,7 @@ typedef struct
   } bonus_t;
 
 
-extern boolean  godmode, hurtborder, recording, playback, quitgame,
+extern qboolean  godmode, hurtborder, recording, playback, quitgame,
 		activatemenu, gameloaded, nospawn, heatmode,
 		motionmode, togglegoalitem, svgamode, ticker, gamepause,
 		togglegoalitem, exitexists, warpjammer, midgetmode;
@@ -569,10 +609,10 @@ extern char     *randnames[MAXRANDOMITEMS], *slumpnames[S_END-S_START+1],
 extern byte     colors[768], weaponstate[19][5];
 
 void    maingame(void);
-boolean Thrust(int angle,fixed_t speed);
+qboolean Thrust(int angle,fixed_t speed);
 void    TimeUpdate(void);
-boolean TryDoor(fixed_t xcenter,fixed_t ycenter);
-void    CheckItems(int centerx,int centery,boolean useit,int chartype);
+qboolean TryDoor(fixed_t xcenter,fixed_t ycenter);
+void    CheckItems(int centerx,int centery,qboolean useit,int chartype);
 void    CheckHere(int useit,fixed_t centerx,fixed_t centery,int angle);
 void    loadscreen(char *s);
 
@@ -584,11 +624,11 @@ extern int     secondaries[14];
 extern int     bonustime;
 extern int     pcount[2], scount[7];
 extern int     statusbarloc[20];
-extern boolean gameloading;
+extern qboolean gameloading;
 extern longint levelscore, inventorytime, nethurtsoundtime;
 extern char    *charnames[MAXCHARTYPES];
 
-scaleobj_t *SpawnSprite(int value, fixed_t x, fixed_t y, fixed_t z,fixed_t zadj,int angle,int angle2,boolean active,int spawnid);
+scaleobj_t *SpawnSprite(int value, fixed_t x, fixed_t y, fixed_t z,fixed_t zadj,int angle,int angle2,qboolean active,int spawnid);
 void       DemandLoadMonster(int lump,int num);
 void       KillSprite(scaleobj_t *sp,int weapon);
 void       LoadNewMap(int lump);
@@ -604,7 +644,7 @@ void       ResetScalePostWidth (int NewWindowWidth);
 void       addscore(int n);
 void       newmap(int map,int activate);
 void       respawnplayer(void);
-void       MissionBriefing(int map, boolean inGame);
+void       MissionBriefing(int map, qboolean inGame);
 
 /* Sprites */
 
@@ -623,7 +663,7 @@ void ActivationSound(scaleobj_t *sp);
 
 extern int     oldshots, oldgoalitem, inventorycursor, oldinventory, totaleffecttime;
 extern pic_t   *heart[10];
-extern boolean firegrenade;
+extern qboolean firegrenade;
 
 void resetdisplay(void);
 void updatedisplay(void);
@@ -687,7 +727,7 @@ void NetSendPlayerData(void);
 void NetSendSpawnData(void);
 void NetSendItemData(void);
 void NetWaitStart(void);
-void NetSendSpawn(int value, fixed_t x, fixed_t y, fixed_t z,fixed_t zadj,int angle,int angle2,boolean active,int spawnid);
+void NetSendSpawn(int value, fixed_t x, fixed_t y, fixed_t z,fixed_t zadj,int angle,int angle2,qboolean active,int spawnid);
 void NetQuitGame(void);
 void NetOpenDoor(fixed_t x, fixed_t y);
 void NetDeath(int bulletid);
@@ -705,7 +745,7 @@ void NetSendMessage(char *s);
 
 /* Modplay */
 
-extern boolean MusicPresent, MusicPlaying, MusicSwapChannels;
+extern qboolean MusicPresent, MusicPlaying, MusicSwapChannels;
 extern int     MusicError;
 
 void LoadSoundEffects(void);
@@ -717,30 +757,33 @@ void StaticSoundEffect(int n,fixed_t x,fixed_t y);
 void UpdateSound(void);
 void SetVolumes(int music,int fx);
 void StopMusic(void);
-
+#ifdef NOSOUND
+int LoadSetup(SoundCard *SC, char *Filename);
+int SaveSetup(SoundCard *SC, char *Filename);
+#endif
 
 /* Menu */
 
 void ShowMenu(int n);
 void ShowPause(void);
-boolean ShowQuit(void (*kbdfunction)(void));
+qboolean ShowQuit(void (*kbdfunction)(void));
 void StartWait(void);
 void UpdateWait(void);
 void EndWait(void);
 void ShowHelp(void);
 
-
+#ifdef __WATCOMC__
 /* ASM code */
 
 void *GetMScaleRoutines(void);
 void *GetScaleRoutines(void);
 #pragma aux GetMScaleRoutines "*" parm [];
 #pragma aux GetScaleRoutines  "*" parm [];
-
+#endif // __WATCOMC__
 
 /* PlayFLI */
 
-boolean playfli(char *fname,longint offset);
+qboolean playfli(char *fname,longint offset);
 void Wait(longint time);
 
 /* Event */
@@ -748,9 +791,13 @@ void Wait(longint time);
 extern byte triggers[MAPROWS][MAPCOLS], switches[MAPROWS][MAPCOLS];
 extern int numprocesses;
 
-void LoadScript(int map,boolean newgame);
-void Event(int eval,boolean netsend);
+void LoadScript(int map,qboolean newgame);
+void Event(int eval,qboolean netsend);
 void Process(void);
+
+#ifdef _WIN32
+extern HWND	Window_Handle;
+#endif // _WIN32
 
 #endif
 

@@ -57,6 +57,7 @@
 #define EVENTEVENTID      15
 #define MESSAGEEVENTID    16
 
+#ifdef __WATCOMC__
 #define REG_TX                               uart
 #define REG_RX                               uart
 #define REG_INT_EN                           (uart+0x01)
@@ -113,6 +114,7 @@
 #define   MSTAT_DSR                          0x20
 #define   MSTAT_RI                           0x40
 #define   MSTAT_CD                           0x80
+#endif // __WATCOMC__
 #define QUESIZE                              4095
 
 #define PEL_WRITE_ADR       0x3c8
@@ -122,8 +124,11 @@
 			    outp(PEL_DATA,g);      \
 			    outp(PEL_DATA,b)
 
+#ifdef __WATCOMC__
 #define NETINT() intr(greedcom->intnum,&r)
-
+#else
+#define NETINT() // send data on network
+#endif // __WATCOMC__
 
 /**** TYPES ****/
 
@@ -239,13 +244,15 @@ ipevent_t     *ipevent;
 eevent_t      *eevent;
 mevent_t      *mevent;
 greedcom_t    *greedcom;
+#ifdef __WATCOMC__
 union REGPACK r;
+#endif // __WATCOMC__
 char          msg[60];
 scaleobj_t    *playersprites[MAXPLAYERS], *sprite_p, *sprite2_p, *temp_p;
 pevent_t      playerdata[MAXPLAYERS];
 char          netnames[MAXPLAYERS][13];
 int           playernum=1, netpaused, netwarpjamtime;
-boolean       netwarpjammer;
+int       netwarpjammer;
 int           playermapspot[MAXPLAYERS], pmapspot, oldsprites[MAXPLAYERS];
 ques_t        *que;
 int           uart, irqintnum, maxcount;
@@ -257,6 +264,7 @@ extern SoundCard SC;
 
 /**** FUNCTIONS ****/
 
+#ifdef __WATCOMC___
 void interrupt ISR_8250(void)
 {
  int count;
@@ -290,15 +298,17 @@ void interrupt ISR_8250(void)
       return;
      }
    }
- }
+}
+#endif // __WATCOMC__
 
 void netstub2(void)
 {
- }
+}
 
 
 void SetupModem(void)
 {
+#ifdef __WATCOMC___
  int parm, seraddr;
  union REGS r;
 
@@ -347,8 +357,8 @@ void SetupModem(void)
  r.x.edx=que->intofs;
  int386(0x31,&r,&r);
  if (r.x.cflag) MS_Error("Error setting real handler");
-
- }
+#endif // __WATCOMC__
+}
 
 
 /***************************************************************************/
@@ -406,13 +416,15 @@ void NetInit(void *addr)
  eevent=(eevent_t *)greedcom->data;
  mevent=(mevent_t *)greedcom->data;
 
+#ifdef __WATCOMC__
  lock_region((void near *)NetOpenDoor,(char *)netstub - (char near *)NetOpenDoor);
  lock_region(&greedcom,sizeof(greedcom));
  lock_region(&devent,sizeof(devent));
  lock_region(&r,sizeof(r));
 
  memset(&r,0,sizeof(r));
- }
+#endif // __WATCOMC__
+}
 
 
 void PlayerCommand(void);
@@ -803,7 +815,7 @@ void NetNewPlayerData(void)
  }
 
 
-void NetSendSpawn(int value, fixed_t x, fixed_t y, fixed_t z,fixed_t zadj,int angle,int angle2,boolean active,int spawnid)
+void NetSendSpawn(int value, fixed_t x, fixed_t y, fixed_t z,fixed_t zadj,int angle,int angle2,qboolean active,int spawnid)
 {
  greedcom->command=CMD_SEND;
  greedcom->remotenode=MAXPLAYERS; // broadcast

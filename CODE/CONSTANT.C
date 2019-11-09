@@ -628,7 +628,11 @@ char *missioninfo[30][3]=
 
 int viewSizes[MAXVIEWSIZE*2] =
  {
+#ifdef _WIN32
+  640, 400,
+#else
   320, 200,
+#endif // _WIN32
   320, 200,
   320, 200,
   320, 200,

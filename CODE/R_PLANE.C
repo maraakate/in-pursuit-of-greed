@@ -30,7 +30,7 @@ int     mr_shadow;          // special lighting effect
 int     mr_light;
 fixed_t mr_deltaheight;
 int     flatpic;
-boolean transparent, ceilingbit;
+qboolean transparent, ceilingbit;
 
  // vertexes for drawable polygon
 int numvertex;
@@ -245,7 +245,7 @@ void CalcPlaneEquation(void)
  }
 
 
-boolean ZClipPolygon(int numvertexpts, fixed_t minz)
+qboolean ZClipPolygon(int numvertexpts, fixed_t minz)
 {
  int         v;
  fixed_t     scale;
@@ -268,14 +268,14 @@ boolean ZClipPolygon(int numvertexpts, fixed_t minz)
      clipty=p1->ty+FIXEDMUL((p2->ty-p1->ty),frac);
      vertexx[numvertex]=CENTERX+(FIXEDMUL(cliptx,scale)>>FRACBITS);
      vertexy[numvertex]=CENTERY-(FIXEDMUL(clipty,scale)>>FRACBITS);
-     if (ceilingbit && vertexy[numvertex]>640) return false;
+     if (ceilingbit && vertexy[numvertex]>screenwidth) return false;
      numvertex++;
      }
    if (p1->tz>=minz)
     {
      vertexx[numvertex]=p1->px;
      vertexy[numvertex]=p1->py;
-     if (ceilingbit && vertexy[numvertex]>640) return false;
+     if (ceilingbit && vertexy[numvertex]>screenwidth) return false;
      numvertex++;
      }
    }

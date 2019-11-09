@@ -34,7 +34,24 @@ int      spanx;
 fixed_t  pointz, afrac, hfrac;
 int      numspans;
 span_t   *span_p;
-
+#ifndef __WATCOMC__
+int      sp_count;
+int      sp_call;
+int      mr_count;
+int      mr_xfrac;
+int      mr_yfrac;
+int      mr_xstep;
+int      mr_ystep;
+byte     *sp_dest;          // the bottom most pixel to be drawn (in vie
+byte     *sp_source;        // the first pixel in the vertical post (may
+byte     *sp_colormap;      // pointer to a 256 byte color number to pal
+long	 sp_frac;
+long	 sp_fracstep;
+byte	 *mr_picture;
+long	 sp_loopvalue;
+byte	 *mr_dest;
+byte	 *mr_colormap;
+#endif // __WATCOMC__
 
 /**** FUNCTIONS ****/
 
@@ -215,6 +232,55 @@ void ScaleTransPost()
    }
  }
 
+#ifndef __WATCOMC__
+void ScalePost()
+{
+	sp_dest -= windowWidth * (sp_count - 1);     // go to the top
+	--sp_loopvalue;
+	while ( sp_count > 0 )
+	{
+		*sp_dest = sp_source[sp_frac>>FRACBITS];
+		sp_dest += windowWidth;
+		sp_frac += sp_fracstep;
+		sp_frac &= sp_loopvalue;
+		sp_count--;
+	}
+}
+
+
+void ScaleMaskedPost()
+{
+	pixel_t color;
+
+	sp_dest -= windowWidth * (sp_count - 1);     // go to the top
+	--sp_loopvalue;
+	while ( sp_count > 0 )
+	{
+		color = sp_source[sp_frac>>FRACBITS];
+		if ( color )
+			*sp_dest = color;
+		sp_dest += windowWidth;
+		sp_frac += sp_fracstep;
+		sp_frac &= sp_loopvalue;
+		sp_count--;
+	}
+}
+
+
+void MapRow()
+{
+	int spot;
+
+	while ( mr_count > 0 ) 
+	{
+		spot = ((mr_yfrac >> (FRACBITS - 6)) & (63 * 64)) + ((mr_xfrac >> FRACBITS) & 63);
+		*mr_dest++ = mr_colormap[mr_picture[spot]];
+		mr_xfrac += mr_xstep;
+		mr_yfrac += mr_ystep;
+		mr_count--;
+	} 
+}
+#endif // __WATCOMC__
 
 void DrawSprite(void)
 {
@@ -419,13 +485,13 @@ void DrawSpans(void)
 
       y1=span_p->y-scrollmin;
 
-      if ((unsigned)y1>=200) break;
+      if ((unsigned)y1>=screenheight) break;
 
       mr_dest=viewylookup[y1]+spanx;
       mr_picture=span_p->picture;
       x2=span_p->x2;
 
-      if ((unsigned)x2>320) break;
+      if ((unsigned)x2>screenwidth) break;
 
       mr_count=x2-spanx;
       MapRow();
@@ -472,10 +538,10 @@ void DrawSpans(void)
       break;
      case sp_sky:
       py=span_p->y-scrollmin;
-      if ((unsigned)py>=200) break;
+      if ((unsigned)py>=screenheight) break;
       px=spanx;
 
-      if ((unsigned)span_p->x2>320) break;
+      if ((unsigned)span_p->x2>screenwidth) break;
 
       mr_count=span_p->x2-spanx;
       mr_dest=viewylookup[py]+px;
@@ -549,8 +615,8 @@ void DrawSpans(void)
       x2=span_p->x2;
       y1=span_p->y-scrollmin;
 
-      if ((unsigned)y1>=200) break;
-      if ((unsigned)x2>320) break;
+      if ((unsigned)y1>=screenheight) break;
+      if ((unsigned)x2>screenwidth) break;
 
       mr_dest=viewylookup[y1]+spanx;
       mr_picture=span_p->picture;

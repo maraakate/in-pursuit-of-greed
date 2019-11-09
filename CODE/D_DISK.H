@@ -23,7 +23,11 @@
 
 /**** TYPES ****/
 
-#pragma pack (1)
+#ifdef _WIN32
+#pragma pack(push,packing,1)
+#else
+#pragma pack(1)
+#endif // _WIN32
 
 typedef struct            // must be noaligned, or the first
 {                         // short will be padded to 4 bytes
@@ -40,7 +44,11 @@ typedef struct
  short    compress;
  } lumpinfo_t;
 
+#ifdef _WIN32
+#pragma pack(pop,packing)
+#else
 #pragma pack(4)
+#endif
 
 /**** VARIABLES ****/
 

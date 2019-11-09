@@ -28,7 +28,7 @@
 
 #ifdef  __cplusplus
 extern "C" {
-#endif
+#endif // __cplusplus
 
 /* Timer services API prototypes */
 
@@ -42,8 +42,9 @@ void dStopTimer(void);
 
 #ifdef  __cplusplus
 }
-#endif
+#endif // __cplusplus
 
+#ifdef __WATCOMC__
 /* Register calling conventions used by the API routines */
 
 #pragma aux dInitTimer      "_*" parm [];
@@ -51,5 +52,6 @@ void dStopTimer(void);
 #pragma aux dSetTimerSpeed  "_*" parm [eax];
 #pragma aux dStartTimer     "_*" parm [eax] [edx];
 #pragma aux dStopTimer      "_*" parm [];
+#endif // __WATCOMC__
 
-#endif
+#endif // __TIMER_H
